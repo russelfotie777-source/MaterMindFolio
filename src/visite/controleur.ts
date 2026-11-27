@@ -5,7 +5,7 @@
 //
 // Les branches du contrat (reduced-motion, audio-blocked, webgl-unavailable, offline, error) sont des
 // axes indépendants de la phase : on peut être en pause, sans son, sans WebGL et hors ligne à la fois.
-import type { Etape } from './chapitres';
+import type { Etape } from './chapitres.ts';
 
 export type Phase =
   'idle' | 'sound-choice' | 'loading' | 'playing' | 'paused' | 'deep-dive' | 'completed' | 'error';

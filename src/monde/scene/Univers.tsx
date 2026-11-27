@@ -11,14 +11,25 @@ import {
   Object3D,
   RingGeometry,
   type ShaderMaterial,
-  type TubeGeometry,
+  TubeGeometry,
   Vector3,
 } from 'three';
 
 import { graine, pierre } from '@/visite/scene/basalte';
 
-import { centreEcran, ECRAN, FUJI, ILES, placeTrace, poses, SOLEIL, type Vecteur } from '../parcours';
-import { fuji, glycine, ile } from './geometries';
+import {
+  ASTEROIDE,
+  centreEcran,
+  ECRAN,
+  FRAGMENTS,
+  FUJI,
+  ILES,
+  placeTrace,
+  poses,
+  SOLEIL,
+  type Vecteur,
+} from '../parcours';
+import { asteroide, cheminAsteroide, fuji, glycine, ile } from './geometries';
 
 // Roche du monde : un basalte plus clair, teinté de violet, pour que le relief se lise même à contre-jour.
 const ROCHE = '#6e6088';
@@ -38,6 +49,7 @@ export type MateriauxMonde = {
   cadres: { tubes: TubeGeometry[]; materiau: MeshBasicMaterial };
   comete: ShaderMaterial;
   trace: { tubes: TubeGeometry[]; materiau: MeshBasicMaterial };
+  asteroide: { roche: MeshStandardMaterial; trainee: ShaderMaterial; fragments: MeshStandardMaterial[] };
   corps: {
     materiau: MeshStandardMaterial | MeshBasicMaterial;
     rayon: number;
@@ -333,6 +345,36 @@ function Comete({ materiau }: { materiau: ShaderMaterial }) {
   );
 }
 
+// Astéroïde des compétences, sa traînée et ses quatre fragments, un par domaine. Rien n'est visible avant
+// la chute : la boucle de monter.tsx le place sur son chemin, le fait tourner, allume la traînée puis fait
+// graviter les fragments. Les noms servent à la boucle pour retrouver chaque objet.
+function Asteroide({ roche, trainee, fragments }: MateriauxMonde['asteroide']) {
+  const formes = useMemo(
+    () => ({
+      roche: asteroide(ASTEROIDE.rayon, 2371),
+      trainee: new TubeGeometry(cheminAsteroide(), 160, ASTEROIDE.rayon * 0.55, 10, false),
+      fragments: FRAGMENTS.map((fragment, i) => asteroide(fragment.rayon, 2380 + i, 20)),
+    }),
+    [],
+  );
+  return (
+    <group>
+      <mesh geometry={formes.roche} material={roche} name="asteroide" visible={false} />
+      <mesh
+        geometry={formes.trainee}
+        material={trainee}
+        name="trainee"
+        visible={false}
+        frustumCulled={false}
+        renderOrder={1}
+      />
+      {formes.fragments.map((geometrie, i) => (
+        <mesh key={i} geometry={geometrie} material={fragments[i]!} name={`fragment-${i}`} visible={false} />
+      ))}
+    </group>
+  );
+}
+
 // TRACE 237 : le monogramme en tubes de lumière, au-dessus du Fuji, révélé à l'approche du final.
 function Trace({ tubes, materiau }: MateriauxMonde['trace']) {
   const { position, echelle } = placeTrace();
@@ -373,6 +415,7 @@ export function Univers({ materiaux }: { materiaux: MateriauxMonde }) {
       <Lucioles materiau={materiaux.lucioles} />
       <Petales materiau={materiaux.petales} />
       <Comete materiau={materiaux.comete} />
+      <Asteroide {...materiaux.asteroide} />
       <Trace {...materiaux.trace} />
     </>
   );

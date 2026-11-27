@@ -24,6 +24,9 @@ export function Entete() {
               <Link href="/projets">Projets</Link>
             </li>
             <li>
+              <Link href="/competences">Compétences</Link>
+            </li>
+            <li>
               <Link href="/resume-recruteur">Résumé</Link>
             </li>
             <li>

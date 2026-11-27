@@ -24,7 +24,41 @@ export const centreEcran = (k: number): Vecteur => {
   return [centre[0] - cote * 7, centre[1] + ECRAN.elevation, centre[2] + 4];
 };
 
-// Poses de la caméra, une par section de la page d'accueil : ouverture, six projets, final.
+// Astéroïde des compétences (décision de Russel du 26 novembre 2026) : il tombe du ciel quand la caméra
+// arrive à sa station, à droite du chemin et devant le soleil levant, puis reste suspendu comme les îles.
+// Son départ est hors du cadre, au-dessus ; la chute passe par un point intermédiaire, pour une courbe
+// lisible plutôt qu'une droite. Quatre fragments, un par domaine de compétences, gravitent autour de lui.
+export const ASTEROIDE = {
+  rayon: 17,
+  repos: [66, 40, -905] as Vecteur,
+  passage: [104, 120, -1070] as Vecteur,
+  depart: [150, 330, -1300] as Vecteur,
+  // Durée de la chute, puis du refroidissement de la roche, en secondes.
+  chute: 3.4,
+  refroidissement: 2.4,
+};
+
+export const FRAGMENTS = [
+  { rayon: 2.6, distance: 27, inclinaison: 0.35, vitesse: 0.22, phase: 0 },
+  { rayon: 2, distance: 31, inclinaison: -0.55, vitesse: 0.17, phase: 1.7 },
+  { rayon: 2.3, distance: 24, inclinaison: 0.9, vitesse: 0.27, phase: 3.1 },
+  { rayon: 1.8, distance: 34, inclinaison: -0.2, vitesse: 0.14, phase: 4.6 },
+] as const;
+
+// Indice de la station des compétences dans les sections de l'accueil : après l'ouverture et les six îles.
+export const INDEX_COMPETENCES = ILES.length + 1;
+
+// Face à l'astéroïde, depuis le chemin : la roche tient le tiers droit du cadre devant le soleil levant,
+// le texte le reste ; en portrait, elle tient le tiers haut et le texte se tient dessous. La caméra reste
+// sur l'axe du chemin pour passer à côté de l'écran de la sixième île, jamais au travers.
+export function poseCompetences(portrait: boolean): Pose {
+  const [x, y, z] = ASTEROIDE.repos;
+  return portrait
+    ? { position: [-30, 74, z + 195], cible: [x, y - 48, z] }
+    : { position: [-6, 46, z + 113], cible: [x - 25, y - 1, z - 16] };
+}
+
+// Poses de la caméra, une par section de la page d'accueil : ouverture, six projets, compétences, final.
 // En portrait, l'écran entier tient dans le tiers haut du cadre et le cartouche se tient dessous.
 export function poses(portrait: boolean): Pose[] {
   const accueil: Pose = { position: [0, 16, 70], cible: [0, 30, -400] };
@@ -36,7 +70,7 @@ export function poses(portrait: boolean): Pose[] {
   });
   const [fx, fy, fz] = FUJI.position;
   const final: Pose = { position: [fx * 0.4, 60, fz + 520], cible: [fx, fy + FUJI.hauteur * 0.55, fz] };
-  return [accueil, ...projets, final];
+  return [accueil, ...projets, poseCompetences(portrait), final];
 }
 
 // Progression de la caméra d'après le défilement : chaque section a un palier où la caméra reste immobile
@@ -96,8 +130,10 @@ export function poseEtude(k: number, portrait: boolean): Pose {
 
 // Point de vue fixe de chaque route hors accueil : le site entier reste dans le même monde, et la caméra
 // vole d'une page à l'autre. `null` : l'accueil, dont la caméra suit le défilement ; `arret` : la visite,
-// qui a sa propre scène. Une étude de cas regarde l'île de son projet ; le contact, le Fuji et sa trace.
-export type VueDeRoute = null | { arret: true } | { pose: Pose; ecran?: number; trace?: boolean };
+// qui a sa propre scène. Une étude de cas regarde l'île de son projet ; les compétences, l'astéroïde ;
+// le contact, le Fuji et sa trace.
+export type VueDeRoute =
+  null | { arret: true } | { pose: Pose; ecran?: number; trace?: boolean; asteroide?: boolean };
 
 export function vueDeRoute(chemin: string, slugs: readonly string[], portrait: boolean): VueDeRoute {
   if (chemin === '/') return null;
@@ -111,6 +147,7 @@ export function vueDeRoute(chemin: string, slugs: readonly string[], portrait: b
   if (chemin.startsWith('/projets')) {
     return { pose: { position: [90, 75, 40], cible: [-20, 0, -420] } };
   }
+  if (chemin.startsWith('/competences')) return { pose: poseCompetences(portrait), asteroide: true };
   if (chemin.startsWith('/contact')) return { pose: etapes.at(-1)!, trace: true };
   if (chemin.startsWith('/parcours')) {
     const [fx, fy, fz] = FUJI.position;

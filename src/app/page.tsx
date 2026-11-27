@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { preload } from 'react-dom';
 
-import { classesCartouche, Fleche, NomVivant, Repere } from '@/components/Cartouche';
+import { classesCartouche, Fleche, NomVivant, Repere, RepereTexte } from '@/components/Cartouche';
 import { Copie } from '@/components/Copie';
 import { MediaProjet } from '@/components/MediaProjet';
 import { Visuel } from '@/components/Visuel';
+import { lireCompetences, nombreDeCompetences } from '@/lib/competences';
 import { lireCopieSite } from '@/lib/copie/site';
 import { lireProfil } from '@/lib/faits/profil';
 import { lireProjets } from '@/lib/faits/projets';
@@ -20,13 +21,23 @@ export const metadata: Metadata = { alternates: { canonical: '/' } };
 const TAILLES_PORTRAIT = '(min-width: 768px) min(52vw, 46rem), 92vw';
 
 // Accueil : un univers 3D dès l'entrée (décision de Russel du 24 octobre 2026). Le monde, monté par la
-// mise en page, est un canvas fixe derrière le site ; chaque section de cette page est une étape de son chemin : l'ouverture au-dessus
-// de la mer de nuages, puis les six îles des projets, puis le final face au Fuji. Le HTML porte tout le
-// contenu et reste complet sans WebGL : décor d'aube, portrait et captures réelles prennent alors le relais.
+// mise en page, est un canvas fixe derrière le site ; chaque section de cette page est une étape de son
+// chemin : l'ouverture au-dessus de la mer de nuages, les six îles des projets, l'astéroïde des compétences
+// qui tombe du ciel (26 novembre 2026), puis le final face au Fuji. Le HTML porte tout le contenu et reste
+// complet sans WebGL : décor d'aube, portrait et captures réelles prennent alors le relais.
+
+// Aperçu d'un domaine dans le cartouche : ses trois compétences les plus prouvées, puis le reste en nombre.
+function apercu(noms: readonly string[]): string {
+  const reste = noms.length - 3;
+  return [...noms.slice(0, 3), ...(reste > 0 ? [`${reste} ${reste > 1 ? 'autres' : 'autre'}`] : [])].join(
+    ' · ',
+  );
+}
 export default function Accueil() {
   const profil = lireProfil();
   const { accueil } = lireCopieSite();
   const projets = lireProjets();
+  const domaines = lireCompetences();
   const portrait = lireDerive('portrait-buste').fichiers.avif;
   // Unique image préchargée : le portrait, première image utile (contrat, section 6).
   preload(portrait[portrait.length - 1]!.chemin, {
@@ -127,6 +138,42 @@ export default function Accueil() {
           </section>
         );
       })}
+
+      {/* Station des compétences : l'astéroïde tombe du ciel à l'arrivée de la caméra ; ses quatre fragments
+          sont les quatre domaines. Chaque compétence est reliée aux projets qui la prouvent. */}
+      <section
+        id="competences"
+        className={styles.station}
+        data-panneau="gauche"
+        data-monde-section
+        aria-labelledby="titre-competences"
+      >
+        <div className={styles.panneau} data-cartouche>
+          <RepereTexte>
+            {nombreDeCompetences()} compétences · {domaines.length} domaines
+          </RepereTexte>
+          <NomVivant nom="Compétences" id="titre-competences" />
+          <p className={styles.role} data-apparait>
+            Reliées aux six projets qui les prouvent.
+          </p>
+          <dl className={styles.domaines}>
+            {domaines.map((domaine, k) => (
+              <div key={domaine.id} data-apparait data-domaine={k}>
+                <dt>
+                  <Link href={`/competences#${domaine.id}`}>{domaine.nom}</Link>
+                </dt>
+                <dd>{apercu(domaine.competences.map((competence) => competence.nom))}</dd>
+              </div>
+            ))}
+          </dl>
+          <p data-apparait>
+            <Link className={classesCartouche.appel} href="/competences">
+              <span>Toutes les compétences</span>
+              <Fleche />
+            </Link>
+          </p>
+        </div>
+      </section>
 
       <section className={styles.final} data-monde-section aria-labelledby="titre-final">
         <p className={page.etiquette}>Base 237 · Douala</p>

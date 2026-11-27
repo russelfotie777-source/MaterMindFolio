@@ -41,6 +41,18 @@ for (const route of ROUTES) {
   });
 }
 
+test('accueil : fiche Person en JSON-LD, tirée des faits validés', async ({ page }) => {
+  await page.goto('/');
+  const fiche = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent()) ?? 'null',
+  ) as { '@type': string; name: string; jobTitle: string; knowsAbout: string[] };
+  expect(fiche['@type']).toBe('Person');
+  expect(fiche.name).toBe('MASTERMIND');
+  expect(fiche.jobTitle).toBe('Software Engineer');
+  expect(fiche.knowsAbout.length).toBeGreaterThanOrEqual(20);
+  expect(await violationsCsp(page)).toEqual([]);
+});
+
 test('une adresse inconnue rend une vraie 404, sans violation CSP', async ({ page }) => {
   for (const route of ['/nexiste-pas', '/projets/inconnu']) {
     const reponse = await page.goto(route);

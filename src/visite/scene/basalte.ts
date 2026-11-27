@@ -23,7 +23,7 @@ const lisser = (t: number) => t * t * (3 - 2 * t);
 
 // Bruit de valeur 3D, interpolé et lissé : de 0 à 1. Écrit sans tableau ni fermeture, car il est
 // appelé quelques centaines de milliers de fois au chargement.
-function bruit(x: number, y: number, z: number, sel: number) {
+export function bruit(x: number, y: number, z: number, sel: number) {
   const ix = Math.floor(x);
   const iy = Math.floor(y);
   const iz = Math.floor(z);
@@ -98,7 +98,7 @@ const FACES = [
   [9, 8, 1],
 ] as const;
 
-function icosphere(segments: number) {
+export function icosphere(segments: number) {
   const vus = new Map<number, number>();
   const positions: number[] = [];
   const index: number[] = [];

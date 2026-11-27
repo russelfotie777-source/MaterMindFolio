@@ -27,6 +27,39 @@
   line-height: var(--font-line-height-proof);
 }
 
+/* Domaines : nom, puis compétences sur une ligne, en deux colonnes sur grand écran. */
+.domaines {
+  display: grid;
+  gap: var(--space-4) var(--grid-desktop-gutter);
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .domaines {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.domaines > div {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.domaines dt a {
+  text-decoration: none;
+}
+
+.domaines dt a:hover {
+  text-decoration: underline;
+}
+
+.domaines dd {
+  margin: 0;
+  color: var(--texte-attenue);
+  font-size: var(--font-size-proof);
+  line-height: var(--font-line-height-proof);
+}
+
 .impression {
   justify-content: flex-end;
 }

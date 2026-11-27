@@ -7,6 +7,7 @@ const ROUTES = [
   '/',
   '/visite',
   '/projets',
+  '/competences',
   '/parcours',
   '/resume-recruteur',
   '/contact',

@@ -105,21 +105,23 @@ export function UniversSite({ textures }: { textures: TexturesUnivers }) {
   }, [textures, actif]);
 
   // À chaque route, la caméra reçoit sa nouvelle page : les sections de l'accueil ou un point de vue.
-  // Une étude de cas laisse voir l'écran 3D de son projet à côté de son en-tête, le contact le Fuji et
-  // sa trace : le voile de nuit ne couvre que le côté du texte, puis tout le cadre une fois l'en-tête
-  // dépassé.
+  // Une étude de cas laisse voir l'écran 3D de son projet à côté de son en-tête, les compétences leur
+  // astéroïde, le contact le Fuji et sa trace : le voile de nuit ne couvre que le côté du texte, puis tout
+  // le cadre une fois l'en-tête dépassé.
   useEffect(() => {
     if (!monte || !monde.current || !actif) return;
     const racine = document.documentElement;
     const vue = vueDeRoute(chemin, textures.slugs, innerWidth < innerHeight);
     const etude = vue !== null && 'pose' in vue && vue.ecran !== undefined;
     const contact = vue !== null && 'pose' in vue && vue.trace === true;
+    // Les compétences s'ouvrent comme une étude : l'astéroïde face à la caméra, le texte à côté.
+    const asteroide = vue !== null && 'pose' in vue && vue.asteroide === true;
     racine.dataset.pageMonde =
       vue === null
         ? 'accueil'
         : 'arret' in vue
           ? 'arret'
-          : etude
+          : etude || asteroide
             ? 'etude'
             : contact
               ? 'contact'
@@ -127,11 +129,11 @@ export function UniversSite({ textures }: { textures: TexturesUnivers }) {
     monde.current.definirPage(
       vue === null
         ? { sections: [...document.querySelectorAll<HTMLElement>('[data-monde-section]')] }
-        : etude
+        : etude || asteroide
           ? { ...vue, cartouche: document.querySelector<HTMLElement>('[data-etude]') }
           : vue,
     );
-    if (!etude && !contact) return;
+    if (!etude && !contact && !asteroide) return;
     const voiler = () => {
       if (scrollY > innerHeight * 0.4) racine.dataset.voile = 'plein';
       else delete racine.dataset.voile;
