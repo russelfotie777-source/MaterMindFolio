@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import { vueDeRoute } from './parcours';
-import type { Monde, TexturesMonde } from './scene/monter';
+import type { LieuMonde, Monde, TexturesMonde } from './scene/monter';
 
 import styles from './UniversSite.module.css';
 
@@ -14,6 +14,8 @@ export type TexturesUnivers = {
   ecrans: string[];
   liens: string[];
   slugs: string[];
+  masqueTerre: string;
+  lieux: LieuMonde[];
 };
 
 function webgl2Disponible(): boolean {
@@ -79,7 +81,13 @@ export function UniversSite({ textures }: { textures: TexturesUnivers }) {
       .then(({ monterMonde }) =>
         monterMonde(
           element,
-          { cartes, ecrans: textures.ecrans, liens: textures.liens },
+          {
+            cartes,
+            ecrans: textures.ecrans,
+            liens: textures.liens,
+            masqueTerre: textures.masqueTerre,
+            lieux: textures.lieux,
+          },
           {
             pret: () => {
               racine.dataset.monde = 'actif';

@@ -11,6 +11,7 @@ import {
   CylinderGeometry,
   DirectionalLight,
   DoubleSide,
+  Float32BufferAttribute,
   Fog,
   Group,
   HemisphereLight,
@@ -41,10 +42,14 @@ import {
   FUJI as MONT,
   ILES,
   INDEX_COMPETENCES,
+  INDEX_TERRE,
+  nuitDuChemin,
+  PREMIERE_ILE,
   type Pose,
   poses,
   progression,
   SOLEIL,
+  TERRE,
   type Vecteur,
 } from '../parcours';
 import { animerCartouches, type Cartouches, type Point } from './cartouches';
@@ -58,9 +63,11 @@ import {
   LUCIOLES,
   NUAGES,
   PETALES,
+  POINTS_TERRE,
   SOLEIL as SHADER_SOLEIL,
   TRAINEE,
 } from './shaders';
+import { arc, pointsDesTerres, versSphere } from './terre';
 import { tubesMonogramme } from './trace';
 import { type MateriauxMonde, Univers } from './Univers';
 
@@ -84,13 +91,27 @@ extend({
   SphereGeometry,
 });
 
-export type TexturesMonde = { cartes: Record<IdCarte, string>; ecrans: string[]; liens: string[] };
+export type LieuMonde = { latitude: number; longitude: number; base: boolean };
+export type TexturesMonde = {
+  cartes: Record<IdCarte, string>;
+  ecrans: string[];
+  liens: string[];
+  masqueTerre: string;
+  lieux: LieuMonde[];
+};
 // Page affichée par le monde : les sections de l'accueil, un point de vue fixe (avec l'écran de projet à
 // charger, le conteneur du cartouche qu'il relie, le monogramme à tracer ou l'astéroïde à faire tomber
 // s'il le faut), ou l'arrêt.
 export type PageMonde =
   | { sections: readonly HTMLElement[] }
-  | { pose: Pose; ecran?: number; cartouche?: HTMLElement | null; trace?: boolean; asteroide?: boolean }
+  | {
+      pose: Pose;
+      ecran?: number;
+      cartouche?: HTMLElement | null;
+      trace?: boolean;
+      asteroide?: boolean;
+      terre?: boolean;
+    }
   | { arret: true };
 export type Monde = { definirPage: (page: PageMonde) => void; detruire: () => void };
 
@@ -138,6 +159,9 @@ export async function monterMonde(
   const pixel = { value: dpr };
   const cameraMonde = { value: new Vector3() };
   const soleil = { value: new Vector3(...SOLEIL).normalize() };
+  // 0 : l'aube ; 1 : la nuit (décision de Russel du 27 novembre 2026). Lu par le ciel, les étoiles, la mer
+  // de nuages, le Fuji, le soleil, la brume et les lumières.
+  const nuit = { value: 0 };
   const shader = (
     source: { vertex: string; fragment: string },
     uniforms: Record<string, { value: unknown }>,
@@ -167,15 +191,24 @@ export async function monterMonde(
   };
 
   const materiaux: MateriauxMonde = {
-    ciel: shader(CIEL, { uSoleil: soleil }, { side: BackSide, depthWrite: false }),
+    ciel: shader(CIEL, { uSoleil: soleil, uNuit: nuit }, { side: BackSide, depthWrite: false }),
     etoiles: shader(
       ETOILES,
-      { uTemps: temps, uPixel: pixel },
+      { uTemps: temps, uPixel: pixel, uNuit: nuit },
       { transparent: true, depthWrite: false, blending: AdditiveBlending },
     ),
-    nuages: shader(NUAGES, { uTemps: temps, uSoleil: soleil, uCamera: cameraMonde }),
-    fuji: shader(FUJI, { uSoleil: soleil, uCamera: cameraMonde, uSommet: { value: MONT.hauteur } }),
-    soleil: shader(SHADER_SOLEIL, {}, { transparent: true, depthWrite: false, blending: AdditiveBlending }),
+    nuages: shader(NUAGES, { uTemps: temps, uSoleil: soleil, uCamera: cameraMonde, uNuit: nuit }),
+    fuji: shader(FUJI, {
+      uSoleil: soleil,
+      uCamera: cameraMonde,
+      uSommet: { value: MONT.hauteur },
+      uNuit: nuit,
+    }),
+    soleil: shader(
+      SHADER_SOLEIL,
+      { uNuit: nuit },
+      { transparent: true, depthWrite: false, blending: AdditiveBlending },
+    ),
     petales: shader(
       PETALES,
       { uTemps: temps, uPixel: pixel, uCamera: cameraMonde, uVolume: { value: new Vector3(140, 80, 180) } },
@@ -210,6 +243,35 @@ export async function monterMonde(
     },
     // Astéroïde des compétences : roche chauffée à blanc pendant la chute, traînée de lumière, fragments
     // qui s'éclairent du rose de la trace quand leur domaine est survolé.
+    terre: (() => {
+      const base = textures.lieux.find((lieu) => lieu.base) ?? textures.lieux[0]!;
+      return {
+        // Rempli quand le masque des terres est lu (plus bas) : jusque-là, l'océan seul.
+        points: new BufferGeometry(),
+        pointsMateriau: shader(
+          POINTS_TERRE,
+          {
+            uPixel: pixel,
+            uTaille: { value: mobile ? 2.6 : 2.2 },
+            uCouleur: { value: new Color('#e9ddff') },
+          },
+          { transparent: true, depthWrite: false },
+        ),
+        ocean: new MeshStandardMaterial({
+          color: '#22165a',
+          emissive: new Color('#120c2e'),
+          roughness: 0.9,
+          metalness: 0,
+        }),
+        marqueur: new MeshBasicMaterial({ color: '#f06aa6', toneMapped: false, side: DoubleSide }),
+        lieux: textures.lieux.map((lieu) => ({
+          position: versSphere(lieu.latitude, lieu.longitude, TERRE.rayon * 1.006),
+          base: lieu.base,
+        })),
+        arcs: textures.lieux.filter((lieu) => !lieu.base).map((lieu) => arc(base, lieu, TERRE.rayon)),
+        arcMateriau: new MeshBasicMaterial({ color: '#ffb8de', toneMapped: false }),
+      };
+    })(),
     asteroide: {
       roche: new MeshStandardMaterial({
         vertexColors: true,
@@ -264,7 +326,7 @@ export async function monterMonde(
   const ecransPrets = new Set<number>();
   const chargerEcrans = (position: number) => {
     textures.ecrans.forEach((url, k) => {
-      if (ecransDemandes.has(k) || Math.abs(position - (k + 1)) > 1.6) return;
+      if (ecransDemandes.has(k) || Math.abs(position - (k + PREMIERE_ILE)) > 1.6) return;
       ecransDemandes.add(k);
       const carte = chargeur.load(url, () => ecransPrets.add(k));
       carte.anisotropy = 4;
@@ -312,16 +374,67 @@ export async function monterMonde(
   };
   const survolLisse = textures.ecrans.map(() => 0);
 
-  const store = root.render(<Univers materiaux={materiaux} />);
+  const store = root.render(<Univers materiaux={materiaux} nuit={nuit} />);
+
+  // Terres émergées : le masque est lu une fois dans un canvas, puis les points du globe sont gardés sur
+  // les terres. Sans masque (erreur réseau), le globe reste un océan avec ses lieux et ses arcs.
+  const masque = new Image();
+  masque.src = textures.masqueTerre;
+  void masque
+    .decode()
+    .then(() => {
+      const toile = document.createElement('canvas');
+      toile.width = masque.naturalWidth;
+      toile.height = masque.naturalHeight;
+      const contexte = toile.getContext('2d', { willReadFrequently: true });
+      if (!contexte) return;
+      contexte.drawImage(masque, 0, 0);
+      const { data, width, height } = contexte.getImageData(0, 0, toile.width, toile.height);
+      const estTerre = (latitude: number, longitude: number) => {
+        const x = Math.min(width - 1, Math.floor(((longitude + 180) / 360) * width));
+        const y = Math.min(height - 1, Math.floor(((90 - latitude) / 180) * height));
+        return (data[(y * width + x) * 4 + 3] ?? 0) > 127;
+      };
+      const positions = pointsDesTerres(mobile ? 9000 : 16000, TERRE.rayon * 1.003, estTerre);
+      materiaux.terre.points.setAttribute('position', new Float32BufferAttribute(positions, 3));
+      materiaux.terre.points.computeBoundingSphere();
+    })
+    .catch(() => undefined);
 
   // Page affichée : l'accueil suit le défilement le long de ses sections ; une autre route pose la caméra
   // sur un point de vue fixe ; la visite, qui a sa propre scène, arrête ce monde.
   let page: PageMonde = { arret: true };
   const sections = () => ('sections' in page ? page.sections : []);
+  // Parties opaques de l'accueil : le jour, le contact et la part pleine de leurs dégradés (le haut du
+  // crépuscule, le bas du lever du jour). Tant qu'elles couvrent tout l'écran, rien n'est dessiné.
+  let couvertures: HTMLElement[] = [];
+  const mondeCouvert = () => {
+    const intervalles = couvertures
+      .map((element): [number, number] => {
+        const { top, bottom, height } = element.getBoundingClientRect();
+        // Part pleine du dégradé : 0,78 par défaut, ou celle que l'élément déclare.
+        const plein = height * Number(element.dataset.plein ?? 0.78);
+        const sens = element.dataset.couvre;
+        return sens === 'haut'
+          ? [top, top + plein]
+          : sens === 'bas'
+            ? [bottom - plein, bottom]
+            : [top, bottom];
+      })
+      .sort((a, b) => a[0] - b[0]);
+    let couvert = 0;
+    for (const [debut, fin] of intervalles) {
+      if (fin <= couvert) continue;
+      if (debut > couvert + 1) return false;
+      couvert = fin;
+      if (couvert >= innerHeight) return true;
+    }
+    return false;
+  };
 
   // Chemin de la caméra et mesure des sections ; recalculés à chaque redimensionnement.
   let chemin = { positions: new CatmullRomCurve3(), cibles: new CatmullRomCurve3() };
-  let mesures: { haut: number; hauteur: number }[] = [];
+  let mesures: { haut: number; hauteur: number; trajet: number }[] = [];
   const mesurer = () => {
     const portrait = innerWidth < innerHeight;
     const etapes = poses(portrait);
@@ -340,6 +453,7 @@ export async function monterMonde(
     mesures = sections().map((section) => ({
       haut: section.getBoundingClientRect().top + scrollY,
       hauteur: section.offsetHeight,
+      trajet: Number(section.dataset.trajet ?? 1),
     }));
     pixel.value = dpr * Math.min(innerHeight / 900, 1.4);
   };
@@ -391,6 +505,14 @@ export async function monterMonde(
   const haut = new Vector3(0, 1, 0);
   let precedent = performance.now();
   let premiere = true;
+  // Jour, nuit, aube : sur l'accueil, la nuit couvre les îles et l'astéroïde, puis l'aube se lève entre les
+  // compétences et le final. Hors accueil, études de cas et compétences restent dans la nuit ; le contact
+  // et les autres pages gardent l'aube.
+  const nuitVoulue = () => {
+    if ('sections' in page) return nuitDuChemin(position, sections().length);
+    if ('pose' in page) return page.ecran !== undefined || page.asteroide ? 1 : 0;
+    return nuit.value;
+  };
 
   // Astéroïde des compétences : invisible jusqu'à sa chute, jouée une seule fois par visite, quand la caméra
   // arrive à sa station ou sur la page des compétences. Il descend son chemin en décélérant, chauffé à blanc
@@ -480,6 +602,36 @@ export async function monterMonde(
   // fenêtre : le trait du cartouche en part une fois la roche posée.
   const bordRoche = new Vector3();
   const lateral = new Vector3();
+  // La Terre : les arcs se tracent quand la caméra se pose devant elle ; le trait du cartouche part ensuite
+  // de Douala, projeté à l'écran.
+  let arcsTraces = 0;
+  const pointBase = new Vector3();
+  const ancreTerre = (): Point | null => {
+    const base = objet('terre-base');
+    if (!base || arcsTraces < 1) return null;
+    base.getWorldPosition(pointBase).project(camera);
+    if (pointBase.z > 1) return null;
+    return {
+      x: ((pointBase.x + 1) / 2) * document.documentElement.clientWidth,
+      y: ((1 - pointBase.y) / 2) * innerHeight,
+    };
+  };
+  const animerTerre = (dt: number) => {
+    const rotation = objet('terre-rotation');
+    // Une lente oscillation autour de la longitude qui montre Douala, la France et l'Inde.
+    if (rotation)
+      rotation.rotation.y = (-TERRE.longitudeFace * Math.PI) / 180 + Math.sin(temps.value * 0.15) * 0.14;
+    const visible =
+      ('sections' in page && Math.abs(position - INDEX_TERRE) < 0.35) ||
+      ('pose' in page && page.terre === true);
+    arcsTraces = visible ? Math.min(arcsTraces + dt / 1.4, 1) : Math.max(arcsTraces - dt * 2, 0);
+    const progres = 1 - Math.pow(1 - arcsTraces, 3);
+    for (const tube of materiaux.terre.arcs) {
+      const total = tube.index?.count ?? 0;
+      tube.setDrawRange(0, Math.floor((total * progres) / 3) * 3);
+    }
+  };
+
   const ancreAsteroide = (bas: boolean): Point | null => {
     const roche = objet('asteroide');
     if (!roche || !chute.posee) return null;
@@ -534,6 +686,7 @@ export async function monterMonde(
     const dt = Math.min((maintenant - precedent) / 1000, 0.1);
     precedent = maintenant;
     temps.value += dt;
+    nuit.value += (nuitVoulue() - nuit.value) * (1 - Math.exp(-dt * 2.5));
     parallaxe.x += (pointeur.x - parallaxe.x) * (1 - Math.exp(-dt * 3));
     parallaxe.y += (pointeur.y - parallaxe.y) * (1 - Math.exp(-dt * 3));
 
@@ -547,7 +700,7 @@ export async function monterMonde(
     } else if ('pose' in page) {
       voulue.position.set(...page.pose.position);
       voulue.cible.set(...page.pose.cible);
-      if (page.ecran !== undefined) chargerEcrans(page.ecran + 1);
+      if (page.ecran !== undefined) chargerEcrans(page.ecran + PREMIERE_ILE);
     }
 
     if (raccord.ecoule < raccord.duree) {
@@ -572,8 +725,9 @@ export async function monterMonde(
     // l'approche ; son cartouche se lève à l'arrivée et reçoit le trait du cadre.
     if ('sections' in page) {
       const proche = Math.round(position);
-      if (Math.abs(position - proche) < 0.5 && proche >= 1 && proche <= textures.ecrans.length) {
-        reveler(proche - 1);
+      const ileProche = proche - PREMIERE_ILE;
+      if (Math.abs(position - proche) < 0.5 && ileProche >= 0 && ileProche < textures.ecrans.length) {
+        reveler(ileProche);
       }
       // La roche ne tombe que quand la caméra est presque posée : la chute est vue entière.
       if (proche === INDEX_COMPETENCES && Math.abs(position - proche) < 0.2) tomber();
@@ -581,18 +735,21 @@ export async function monterMonde(
       const posee = Math.abs(position - proche) < 0.15 ? proche : -1;
       cartouches?.activer(posee);
       const focus = cartouches?.focalisee() ?? -1;
-      const station = (focus !== -1 ? focus : posee) - 1;
+      const indexSection = focus !== -1 ? focus : posee;
+      const station = indexSection - PREMIERE_ILE;
       const bas = innerWidth < 768;
-      const section = sections()[station + 1];
+      const section = sections()[indexSection];
       // Le trait ne part du cadre qu'une fois le cadre entièrement tracé ; de la roche, qu'une fois posée.
       const ancreStation =
         station >= 0 && station < textures.ecrans.length
           ? tours[station]!.progres >= 1
             ? ancre(station, bas, ILES[station]!.cote === -1 ? 1 : -1)
             : null
-          : station === INDEX_COMPETENCES - 1
+          : indexSection === INDEX_COMPETENCES
             ? ancreAsteroide(bas)
-            : null;
+            : indexSection === INDEX_TERRE
+              ? ancreTerre()
+              : null;
       cartouches?.relier(
         ancreStation,
         bas ? 'bas' : section?.dataset.panneau === 'gauche' ? 'gauche' : 'droite',
@@ -620,6 +777,8 @@ export async function monterMonde(
     });
 
     animerAsteroide(dt);
+    animerTerre(dt);
+    if (!premiere && 'sections' in page && mondeCouvert()) return;
     advance(maintenant);
     if (premiere) {
       premiere = false;
@@ -647,7 +806,8 @@ export async function monterMonde(
         duree: RACCORD,
         ecoule: 0,
       };
-    } else if ('sections' in suivante && scrollY > innerHeight * 0.2) {
+    } else if ('sections' in suivante) {
+      // Sur l'accueil, le jour couvre la descente depuis le ciel : la caméra est déjà posée.
       raccord.ecoule = raccord.duree;
     } else if (!('sections' in suivante)) {
       raccord.duree = RACCORD;
@@ -660,8 +820,10 @@ export async function monterMonde(
       cartouches = animerCartouches([page.cartouche], trait);
       cartouches.activer(0);
     } else cartouches = null;
+    couvertures = 'sections' in page ? [...document.querySelectorAll<HTMLElement>('[data-couvre]')] : [];
     mesurer();
     if ('sections' in page) position = progression(scrollY, mesures, innerHeight);
+    if (premiere) nuit.value = nuitVoulue();
     if ('arret' in page) gsap.ticker.remove(tick);
     else if (etaitArrete) {
       precedent = performance.now();
@@ -691,7 +853,10 @@ export async function monterMonde(
       ]);
       root.unmount();
       cartes.forEach((carte) => carte.dispose());
-      const { ecrans, cadres, corps, trace, asteroide, ...shaders } = materiaux;
+      const { ecrans, cadres, corps, trace, asteroide, terre, ...shaders } = materiaux;
+      terre.points.dispose();
+      terre.arcs.forEach((tube) => tube.dispose());
+      [terre.pointsMateriau, terre.ocean, terre.marqueur, terre.arcMateriau].forEach((m) => m.dispose());
       asteroide.roche.dispose();
       asteroide.trainee.dispose();
       asteroide.fragments.forEach((materiau) => materiau.dispose());

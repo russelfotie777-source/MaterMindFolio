@@ -3,12 +3,17 @@ import { useMemo, useRef } from 'react';
 import {
   BufferAttribute,
   BufferGeometry,
+  Color,
+  type DirectionalLight,
+  type Fog,
+  type HemisphereLight,
   IcosahedronGeometry,
   InstancedMesh,
   type Mesh,
   type MeshBasicMaterial,
   type MeshStandardMaterial,
   Object3D,
+  Quaternion,
   RingGeometry,
   type ShaderMaterial,
   TubeGeometry,
@@ -24,8 +29,11 @@ import {
   FRAGMENTS,
   FUJI,
   ILES,
+  PIERRES_DESCENTE,
   placeTrace,
   poses,
+  poseTerre,
+  TERRE,
   SOLEIL,
   type Vecteur,
 } from '../parcours';
@@ -50,6 +58,15 @@ export type MateriauxMonde = {
   comete: ShaderMaterial;
   trace: { tubes: TubeGeometry[]; materiau: MeshBasicMaterial };
   asteroide: { roche: MeshStandardMaterial; trainee: ShaderMaterial; fragments: MeshStandardMaterial[] };
+  terre: {
+    points: BufferGeometry;
+    pointsMateriau: ShaderMaterial;
+    ocean: MeshStandardMaterial;
+    marqueur: MeshBasicMaterial;
+    lieux: { position: Vector3; base: boolean }[];
+    arcs: TubeGeometry[];
+    arcMateriau: MeshBasicMaterial;
+  };
   corps: {
     materiau: MeshStandardMaterial | MeshBasicMaterial;
     rayon: number;
@@ -208,6 +225,27 @@ export function PierresFlottantes() {
             pierres.current[i] = maillage;
           }}
         >
+          <meshStandardMaterial vertexColors roughness={0.95} metalness={0} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+// Pierres de la descente : même basalte, plus d'arêtes pour les proches, moins pour les lointaines.
+function PierresDescente() {
+  const formes = useMemo(
+    () =>
+      PIERRES_DESCENTE.map(({ position, rayon }, i) => ({
+        position,
+        geometrie: pierre(rayon, 901 + i, rayon > 7 ? 14 : 10, ROCHE),
+      })),
+    [],
+  );
+  return (
+    <group>
+      {formes.map(({ position, geometrie }, i) => (
+        <mesh key={i} geometry={geometrie} position={v(position)} rotation={[i * 0.9, i * 1.1, i * 0.3]}>
           <meshStandardMaterial vertexColors roughness={0.95} metalness={0} />
         </mesh>
       ))}
@@ -375,6 +413,56 @@ function Asteroide({ roche, trainee, fragments }: MateriauxMonde['asteroide']) {
   );
 }
 
+// La Terre : un océan sombre, des points sur les terres, un repère par lieu, un anneau autour de Douala et
+// les arcs qui en partent. Le groupe extérieur tourne la face du globe vers la caméra, le suivant l'incline
+// vers elle ; le dernier, nommé, porte la longitude et sa lente oscillation (boucle de monter.tsx).
+const AXE_Z = new Vector3(0, 0, 1);
+const VUE_TERRE = (() => {
+  const { position } = poseTerre(false);
+  return Math.atan2(position[0] - TERRE.centre[0], position[2] - TERRE.centre[2]);
+})();
+
+function Terre({
+  points,
+  pointsMateriau,
+  ocean,
+  marqueur,
+  lieux,
+  arcs,
+  arcMateriau,
+}: MateriauxMonde['terre']) {
+  return (
+    <group position={v(TERRE.centre)} rotation={[0, VUE_TERRE, 0]}>
+      <group rotation={[TERRE.inclinaison, 0, 0]}>
+        <group name="terre-rotation" rotation={[0, (-TERRE.longitudeFace * Math.PI) / 180, 0]}>
+          <mesh material={ocean}>
+            <sphereGeometry args={[TERRE.rayon, 64, 32]} />
+          </mesh>
+          <points geometry={points} material={pointsMateriau} frustumCulled={false} />
+          {lieux.map(({ position, base }, i) => (
+            <group key={i} position={[position.x, position.y, position.z]}>
+              <mesh material={marqueur} name={base ? 'terre-base' : `terre-lieu-${i}`}>
+                <sphereGeometry args={[TERRE.rayon * (base ? 0.04 : 0.03), 16, 8]} />
+              </mesh>
+              {base && (
+                <mesh
+                  material={marqueur}
+                  quaternion={new Quaternion().setFromUnitVectors(AXE_Z, position.clone().normalize())}
+                >
+                  <ringGeometry args={[TERRE.rayon * 0.07, TERRE.rayon * 0.082, 48]} />
+                </mesh>
+              )}
+            </group>
+          ))}
+          {arcs.map((geometrie, i) => (
+            <mesh key={i} geometry={geometrie} material={arcMateriau} />
+          ))}
+        </group>
+      </group>
+    </group>
+  );
+}
+
 // TRACE 237 : le monogramme en tubes de lumière, au-dessus du Fuji, révélé à l'approche du final.
 function Trace({ tubes, materiau }: MateriauxMonde['trace']) {
   const { position, echelle } = placeTrace();
@@ -390,20 +478,48 @@ function Trace({ tubes, materiau }: MateriauxMonde['trace']) {
   );
 }
 
-export function Univers({ materiaux }: { materiaux: MateriauxMonde }) {
+// Brume et lumières suivent la nuit : l'aube rose et dorée, la nuit violette et froide, sans jamais
+// éteindre le relief des pierres.
+const BRUME = { aube: new Color('#b85fae'), nuit: new Color('#2b1450') };
+const ASTRE = { aube: new Color('#ffc6a0'), nuit: new Color('#a9b0ff') };
+
+function Lumieres({ nuit }: { nuit: { value: number } }) {
+  const brume = useRef<Fog>(null);
+  const ciel = useRef<HemisphereLight>(null);
+  const astre = useRef<DirectionalLight>(null);
+  const face = useRef<DirectionalLight>(null);
+  useFrame(() => {
+    const n = nuit.value;
+    brume.current?.color.lerpColors(BRUME.aube, BRUME.nuit, n);
+    if (ciel.current) ciel.current.intensity = 1.6 - n * 0.6;
+    if (astre.current) {
+      astre.current.color.lerpColors(ASTRE.aube, ASTRE.nuit, n);
+      astre.current.intensity = 3.4 - n * 2.4;
+    }
+    if (face.current) face.current.intensity = 2.6 - n * 0.8;
+  });
   return (
     <>
-      <color attach="background" args={['#0b0718']} />
-      {/* Perspective aérienne : la roche et les îles lointaines se fondent dans le rose de l'horizon. */}
-      <fog attach="fog" args={['#b85fae', 260, 1500]} />
-      <hemisphereLight args={['#b98cff', '#2a1050', 1.6]} />
+      {/* Perspective aérienne : la roche et les îles lointaines se fondent dans l'horizon. */}
+      <fog ref={brume} attach="fog" args={['#b85fae', 260, 1500]} />
+      <hemisphereLight ref={ciel} args={['#b98cff', '#2a1050', 1.6]} />
       <directionalLight
+        ref={astre}
         position={DIRECTION_SOLEIL.clone().multiplyScalar(100)}
         color="#ffc6a0"
         intensity={3.4}
       />
       {/* Lumière de face, venue du chemin : le basalte garde son relief même à contre-jour. */}
-      <directionalLight position={[-40, 60, 140]} color="#e8c8ff" intensity={2.6} />
+      <directionalLight ref={face} position={[-40, 60, 140]} color="#e8c8ff" intensity={2.6} />
+    </>
+  );
+}
+
+export function Univers({ materiaux, nuit }: { materiaux: MateriauxMonde; nuit: { value: number } }) {
+  return (
+    <>
+      <color attach="background" args={['#0b0718']} />
+      <Lumieres nuit={nuit} />
       <Ciel materiau={materiaux.ciel} />
       <Etoiles materiau={materiaux.etoiles} />
       <Soleil materiau={materiaux.soleil} />
@@ -411,11 +527,13 @@ export function Univers({ materiaux }: { materiaux: MateriauxMonde }) {
       <MerDeNuages materiau={materiaux.nuages} />
       <Corps corps={materiaux.corps} />
       <PierresFlottantes />
+      <PierresDescente />
       <Iles ecrans={materiaux.ecrans} cadres={materiaux.cadres} />
       <Lucioles materiau={materiaux.lucioles} />
       <Petales materiau={materiaux.petales} />
       <Comete materiau={materiaux.comete} />
       <Asteroide {...materiaux.asteroide} />
+      <Terre {...materiaux.terre} />
       <Trace {...materiaux.trace} />
     </>
   );

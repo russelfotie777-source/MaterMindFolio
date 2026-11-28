@@ -28,7 +28,7 @@ test('le monde s’allume dès l’entrée, décoratif et sans violation CSP', a
   await expect(univers).toHaveCSS('pointer-events', 'none');
   // Le titre, l'identité et les actions restent du HTML au-dessus du monde.
   await expect(page.getByRole('heading', { level: 1, name: 'MASTERMIND' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Entrer dans le monde' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Voir les projets' })).toBeVisible();
   // Avec le monde, l'écran flottant remplace la capture de secours.
   await expect(page.locator('section[data-monde-section] figure').first()).toBeHidden();
   expect(await violationsCsp(page)).toEqual([]);
@@ -37,11 +37,11 @@ test('le monde s’allume dès l’entrée, décoratif et sans violation CSP', a
 test('chaque île a son panneau : rôle, preuve et étude de cas', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-monde', 'actif', { timeout: 30_000 });
-  await page.getByRole('link', { name: 'Entrer dans le monde' }).click();
+  await page.getByRole('link', { name: 'Voir les projets' }).click();
   const premier = page.getByRole('region', { name: 'Fast Shipping logistique' });
   await expect(premier.getByRole('link', { name: /^Étude de cas/ })).toBeInViewport();
   await expect(premier.getByText(/^Preuve : /)).toBeVisible();
-  await expect(page.locator('section[data-monde-section]')).toHaveCount(9);
+  await expect(page.locator('section[data-monde-section]')).toHaveCount(11);
 });
 
 test('l’astéroïde des compétences tombe à l’arrivée de la caméra, puis le trait rejoint le texte', async ({
@@ -96,7 +96,7 @@ test('le cartouche se lève à l’arrivée devant l’île, relié à l’écra
   // Pendant le trajet, le texte attend la caméra ; sans carte ni fond.
   await expect(cartouche).toHaveCSS('opacity', '0');
   await expect(cartouche).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await page.getByRole('link', { name: 'Entrer dans le monde' }).click();
+  await page.getByRole('link', { name: 'Voir les projets' }).click();
   await expect(cartouche).toHaveCSS('opacity', '1', { timeout: 20_000 });
   const trait = page.locator('body > div[aria-hidden="true"] svg');
   await expect(trait).toHaveCSS('opacity', '1', { timeout: 10_000 });

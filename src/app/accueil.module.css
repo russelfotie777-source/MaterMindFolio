@@ -1,244 +1,244 @@
-/* Accueil-monde : la page est le chemin du monde 3D. Toutes les sections sont transparentes pour laisser
-   voir le canvas fixe ; sans monde (mouvement réduit, WebGL absent), le décor d'aube et les captures
-   réelles prennent le relais et la page reste complète. */
+/* Accueil : une journée (décisions de Russel du 27 novembre 2026, d'après mariuscorp.com). Le jour est le
+   studio pétrole de ses photos, qui couvre le monde 3D ; une feuille d'encre violette fait tomber la nuit ;
+   les stations des projets et des compétences sont transparentes sur l'univers ; l'aube se lève sur le Fuji,
+   puis une feuille du même studio porte le contact. Sans monde (mouvement réduit, WebGL absent), la nuit
+   devient l'encre du fond et le décor d'aube réel revient au final. */
 
-/* Ouverture : le nom immense, le portrait réel devant lui, le monde derrière. */
+/* Ouverture : le jour, puis le crépuscule, dans une seule section du chemin de la caméra. Elle reste posée
+   sur le ciel pendant que la nuit tombe, puis part vers la première île. */
 .ouverture {
   position: relative;
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  justify-items: center;
-  min-height: 100svh;
-  overflow: hidden;
   isolation: isolate;
-  /* Sur téléphone, l'en-tête tient sur deux lignes au-dessus du nom. */
-  padding-block-start: var(--space-32);
-  text-align: center;
 }
 
-/* Calques hors grille : le décor de secours couvre la section, le portrait se tient au centre, en bas. */
-.fond,
-.silhouette {
-  position: absolute;
-  pointer-events: none;
+/* Le jour : le nom s'ouvre en MASTER | tête | MIND, le portrait au centre, l'identité à gauche, la phrase
+   d'entrée et les actions à droite. */
+.jour {
+  display: grid;
+  justify-items: center;
+  overflow: hidden;
+  /* Sur téléphone : l'en-tête flottant, le nom sur deux lignes, le portrait, puis le texte. */
+  padding: calc(var(--space-24) + var(--space-2)) var(--grid-mobile-reference-margin) var(--space-16);
 }
 
-.fond {
-  inset: 0;
-  z-index: -1;
-}
-
-.silhouette {
-  inset-block-end: 0;
-  inset-inline: 0;
-  z-index: 1;
-  display: flex;
-  justify-content: center;
-}
-
-.decor {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 62%;
-  transition: opacity 900ms var(--motion-easing-luminance);
-}
-
-:global(html[data-monde]) .decor {
-  opacity: 0;
-}
-
-.surtitre {
-  position: relative;
-  z-index: 2;
-  grid-row: 1;
-  margin: 0;
-  color: var(--color-solar-trace);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-label);
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-}
-
-/* Le nom occupe toute la largeur ; la couleur reste vivante, du blanc au rose de la trace et à la glycine. */
 .nom {
   position: relative;
   z-index: 0;
-  grid-row: 2;
-  margin: var(--space-2) 0 0;
-  font-family: var(--font-family-brand);
-  font-size: min(17vw, 21rem);
-  font-weight: 700;
-  line-height: 0.82;
-  letter-spacing: -0.055em;
-  background: linear-gradient(180deg, #ffffff 18%, #ffd6ec 55%, #c9a0ff 100%);
-  background-clip: text;
-  color: transparent;
-  overflow-wrap: normal;
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  color: var(--color-violet-lilac);
+  font-family: var(--font-family-display);
+  /* MASTER mesure 2,9 em en Affiche 237 : il remplit la largeur du téléphone, marges comprises. */
+  font-size: min(29vw, 9rem);
+  font-weight: 900;
+  line-height: 0.84;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.silhouette {
+  position: relative;
+  z-index: 1;
+  width: 100vw;
+  margin-block-start: calc(-1 * var(--space-6));
+  pointer-events: none;
 }
 
 .portrait {
   display: block;
-  width: auto;
-  height: min(60svh, 145vw);
-  max-width: none;
+  width: 100%;
+  height: auto;
+  /* Sur téléphone, le texte suit le portrait : sa coupe se fond dans le studio. */
+  mask-image: linear-gradient(180deg, #000 80%, transparent);
 }
 
-/* Seuil : accroche, disponibilité et deux actions. Aucune carte : sur téléphone, le portrait se fond
-   dans une encre violette qui monte du bas ; sur grand écran, un halo d'encre sans bord. */
+.identite,
 .seuil {
   position: relative;
   z-index: 2;
-  grid-row: 4;
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-2);
   width: 100%;
-  padding: var(--space-16) var(--grid-mobile-reference-margin) var(--space-8);
-  text-align: start;
 }
 
-.seuil::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, rgb(18 7 42 / 0), rgb(18 7 42 / 0.82) 42%, rgb(18 7 42 / 0.94));
-  pointer-events: none;
+.identite {
+  order: 1;
+  padding-block-start: var(--space-6);
+  color: var(--color-studio-mist);
+  font-size: var(--font-size-proof);
+  line-height: var(--font-line-height-proof);
 }
 
-.accroche,
-.disponibilite {
-  margin: 0;
+.seuil {
+  gap: var(--space-4);
+}
+
+.devise {
   color: var(--color-text-on-dark);
+  font-size: var(--font-size-project-mobile);
+  font-weight: var(--font-weight-interface-strong);
+  line-height: var(--font-line-height-project);
+  letter-spacing: -0.01em;
 }
 
-/* Disponibilité : une pastille du vert vivant qui respire, le seul vert de l'interface. */
-.disponibilite {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  color: var(--color-text-on-dark-muted);
+.deviseSuite {
+  display: block;
+  color: var(--color-nature-seaglass);
 }
 
-.pastille {
+/* Crépuscule : une feuille d'encre violette aux coins arrondis glisse sur le bas du studio et cache la coupe
+   du portrait, puis s'efface sur le ciel du monde. Sans monde, le bas transparent laisse voir l'encre du
+   fond de page : la nuit reste continue. */
+.crepuscule {
   position: relative;
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-nature-living);
+  z-index: 2;
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  min-height: 130svh;
+  margin-block-start: calc(-1 * var(--space-10));
+  padding: 24svh var(--grid-mobile-reference-margin) 0;
+  border-radius: var(--space-10) var(--space-10) 0 0;
+  background: linear-gradient(
+    180deg,
+    var(--color-surface-depth) 0%,
+    var(--color-surface-canvas) 40%,
+    transparent 70%
+  );
 }
 
-.pastille::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--color-nature-living);
-  animation: respirer 2.4s var(--motion-easing-luminance) infinite;
-}
-
-@keyframes respirer {
-  from {
-    scale: 1;
-    opacity: 0.7;
-  }
-
-  to {
-    scale: 3.2;
-    opacity: 0;
-  }
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-8);
-  margin: 0;
+/* Tournant de Russel : sa deuxième phrase, en affiche. */
+.tournant {
+  max-width: 11em;
+  color: var(--color-text-on-dark);
+  font-family: var(--font-family-display);
+  font-size: clamp(3rem, 9vw, 8.5rem);
+  font-weight: 900;
+  line-height: 0.9;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
 
 @media (min-width: 768px) {
-  .ouverture {
-    padding-block-start: var(--space-32);
-  }
+  /* Hauteur du portrait : elle fixe l'écart entre MASTER et MIND (la tête fait 0,39 de sa hauteur) et
+     la taille du nom (MASTER mesure 2,9 em) ; le haut du nom s'aligne sur le haut de la tête. */
+  .jour {
+    --portrait: min(81svh, 58vw);
+    --ecart: calc(var(--portrait) * 0.39 + var(--space-8));
 
-  .portrait {
-    height: min(68svh, 50vw);
-  }
-
-  /* Sur grand écran, le seuil se pose en bas à gauche, hors du visage, sur un halo d'encre sans bord. */
-  .seuil {
-    position: absolute;
-    inset-block-end: var(--space-12);
-    inset-inline-start: var(--space-12);
-    width: min(30rem, 34vw);
+    display: block;
+    min-height: 100svh;
     padding: 0;
   }
 
-  .seuil::before {
-    inset: -60% -45%;
-    background: radial-gradient(
-      closest-side,
-      rgb(18 7 42 / 0.84),
-      rgb(18 7 42 / 0.62) 50%,
-      rgb(18 7 42 / 0) 100%
-    );
-  }
-
-  .indice {
+  .nom {
     position: absolute;
-    inset-block-end: var(--space-10);
-    inset-inline-end: var(--space-10);
-    z-index: 2;
-    display: grid;
-    gap: var(--space-3);
-    justify-items: center;
+    inset-block-start: calc(100svh - var(--portrait) - var(--space-10));
+    inset-inline: 0;
+    grid-template-columns: 1fr var(--ecart) 1fr;
+    font-size: min(calc(((100vw - var(--ecart)) / 2 - var(--space-10)) / 2.9), 14rem);
+  }
+
+  .avant {
+    grid-column: 1;
+    justify-self: end;
+  }
+
+  .apres {
+    grid-column: 3;
+    justify-self: start;
+  }
+
+  .silhouette {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 50%;
+    width: auto;
     margin: 0;
-    color: var(--color-text-on-dark);
-    font-size: var(--font-size-label);
-    font-weight: var(--font-weight-label);
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
+    translate: -50% 0;
   }
 
-  .indice::after {
-    content: '';
-    width: 1px;
-    height: var(--space-16);
-    background: linear-gradient(var(--color-solar-trace), transparent);
-    animation: descente 2.4s var(--motion-easing-travel) infinite;
-    transform-origin: top;
+  .portrait {
+    width: auto;
+    height: var(--portrait);
+    max-width: none;
+    mask-image: none;
+  }
+
+  .identite,
+  .seuil {
+    position: absolute;
+    padding: 0;
+    margin: 0;
+  }
+
+  .identite {
+    inset-block-end: calc(var(--space-10) + var(--space-16));
+    inset-inline-start: var(--space-10);
+    width: min(15rem, 18vw);
+  }
+
+  .seuil {
+    inset-block-end: calc(var(--space-10) + var(--space-24));
+    inset-inline-end: var(--space-10);
+    width: min(21rem, 23vw);
+  }
+
+  .devise {
+    font-size: var(--font-size-project);
+  }
+
+  .crepuscule {
+    min-height: 150svh;
+  }
+
+  /* Avec le monde, le crépuscule dure : le ciel étoilé apparaît, puis la caméra commence à descendre. */
+  :global(html[data-monde]) .crepuscule {
+    min-height: 220svh;
   }
 }
 
-/* Sur téléphone, le défilement est le geste natif : l'indice n'a pas de raison d'être. */
-@media (max-width: 767px) {
-  .indice {
-    display: none;
-  }
+/* La descente : le mot du chapitre en affiche, au centre, pendant que la caméra plonge du ciel vers les
+   îles. Sans monde, un simple titre de chapitre sur l'encre de la nuit. */
+.descente {
+  padding: var(--space-24) var(--grid-mobile-reference-margin) var(--space-12);
 }
 
-@keyframes descente {
-  0% {
-    scale: 1 0;
-  }
-
-  60% {
-    scale: 1 1;
-  }
-
-  100% {
-    scale: 1 1;
-    opacity: 0;
-  }
+:global(html[data-monde]) .descente {
+  /* Un demi-écran posé, puis deux écrans et demi de plongée (data-trajet). Le mot du chapitre passe au
+     début et laisse ensuite toute la vue à la descente. */
+  min-height: 300svh;
+  padding-block: 40svh 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .indice::after,
-  .pastille::after {
-    animation: none;
+.chapitre {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  color: var(--color-text-on-dark);
+  text-align: center;
+}
+
+.motChapitre {
+  color: var(--color-violet-lilac);
+  font-family: var(--font-family-display);
+  font-size: min(26vw, 18rem);
+  font-weight: 900;
+  line-height: 0.8;
+  text-transform: uppercase;
+}
+
+.chapitre p {
+  max-width: 32ch;
+  font-size: var(--font-size-lead-mobile);
+  font-weight: var(--font-weight-interface-strong);
+}
+
+@media (min-width: 768px) {
+  .chapitre p {
+    font-size: var(--font-size-lead);
   }
 }
 
@@ -246,6 +246,9 @@
    posée devant l'île, puis le trajet vers la suivante. */
 .station {
   position: relative;
+  /* L'encre du cartouche déborde de sa colonne : elle ne doit jamais élargir la page. clip, pas hidden :
+     la section ne devient pas un conteneur de défilement et le cartouche reste collant. */
+  overflow-x: clip;
   padding: var(--space-12) var(--grid-mobile-reference-margin);
 }
 
@@ -253,7 +256,8 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 200svh;
+  /* Un écran de lecture devant l'île, puis un trajet d'un écran et demi vers la suivante (data-trajet). */
+  min-height: 250svh;
   padding-block: 0;
 }
 
@@ -319,10 +323,7 @@
 
 .preuveLibelle {
   color: var(--color-solar-trace);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-label);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-weight: var(--font-weight-interface-strong);
 }
 
 /* Domaines de compétences : quatre lignes nom et aperçu, le nom relié à sa section. Au survol ou au
@@ -436,69 +437,99 @@
   }
 }
 
-/* Final : face au Fuji et au soleil levant. Avec le monde, le texte descend sur le flanc sombre du
-   volcan : le sommet enneigé et le monogramme tracé au-dessus restent dégagés. */
+/* L'aube, puis le contact : une seule section du chemin, la caméra posée face au Fuji. */
 .final {
-  --etiquette: var(--color-solar-trace);
+  position: relative;
+  isolation: isolate;
+}
 
+/* L'aube : la phrase finale descend sur le flanc sombre du volcan, sur une encre qui monte du bas ; le
+   sommet enneigé et le monogramme tracé au-dessus restent dégagés. Sans monde, le décor d'aube réel. */
+.aube {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  align-content: center;
+  align-content: end;
   justify-items: center;
-  gap: var(--space-4);
   min-height: 100svh;
-  padding: var(--space-16) var(--grid-mobile-reference-margin);
+  overflow: hidden;
+  padding: var(--space-24) var(--grid-mobile-reference-margin) 18svh;
   text-align: center;
 }
 
-:global(html[data-monde]) .final {
-  align-content: end;
-  padding-block-end: 14svh;
+.aube::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgb(18 7 42 / 0), rgb(18 7 42 / 0.75) 60%, rgb(18 7 42 / 0.9));
+  pointer-events: none;
 }
 
-.final > * {
-  margin: 0;
+.fond {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
 }
 
-.final .projet {
-  font-family: var(--font-family-brand);
-  font-size: min(14vw, 9rem);
-  font-weight: 700;
+.decor {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+
+:global(html[data-monde]) .fond {
+  display: none;
+}
+
+.finale {
+  max-width: 12em;
+  color: var(--color-text-on-dark);
+  font-family: var(--font-family-display);
+  font-size: clamp(2.5rem, 6.4vw, 6.5rem);
+  font-weight: 900;
   line-height: 0.9;
-  letter-spacing: -0.045em;
-  background: linear-gradient(180deg, #ffffff 30%, #ffd6ec 70%, #c9a0ff 100%);
-  background-clip: text;
-  color: transparent;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
 
-.final .actions,
-.final .disponibilite {
-  justify-content: center;
-}
-
-/* Entrée de l'ouverture : le nom se lève, le portrait monte, en même temps que la caméra descend du ciel. */
+/* Entrée du jour : le nom se lève, le portrait monte. Le seul moment d'arrivée de la page. */
 @media (prefers-reduced-motion: no-preference) {
-  .surtitre {
-    animation: lever 1.2s var(--motion-easing-reveal) both;
-  }
-
   .nom {
-    animation: lever 1.6s var(--motion-easing-reveal) 0.1s both;
+    animation: lever 900ms var(--motion-easing-luminance) both;
   }
 
   .silhouette {
-    animation: monter 1.5s var(--motion-easing-reveal) 0.2s both;
+    animation: monter 1s var(--motion-easing-luminance) 120ms both;
   }
 }
 
+/* Départ déjà visible : le nom est le plus grand élément du premier écran, jamais caché au chargement. */
 @keyframes lever {
   from {
     opacity: 0.15;
-    translate: 0 0.3em;
+    translate: 0 0.12em;
+  }
+}
+
+/* Sur grand écran, le portrait est centré par une translation : son entrée la garde. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+  .silhouette {
+    animation-name: monter-centre;
   }
 }
 
 @keyframes monter {
   from {
-    translate: 0 12%;
+    translate: 0 8%;
+  }
+}
+
+@keyframes monter-centre {
+  from {
+    translate: -50% 8%;
   }
 }

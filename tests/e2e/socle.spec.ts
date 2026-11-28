@@ -86,7 +86,7 @@ test('clavier : le lien d’évitement mène au contenu', async ({ page, browser
   await page.keyboard.press('Enter');
   await expect(page.locator('main#contenu')).toBeFocused();
   await page.keyboard.press(suivant);
-  await expect(page.getByRole('link', { name: 'Entrer dans le monde' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Voir les projets' })).toBeFocused();
 });
 
 test('accueil : portrait et décor viennent des dérivés, en cache immuable', async ({ page, request }) => {
