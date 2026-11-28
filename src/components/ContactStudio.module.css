@@ -1,0 +1,103 @@
+/* Contact au studio pétrole (décisions de Russel du 27 novembre 2026) : « Contact » en affiche, l'adresse
+   et sa copie, les liens utiles ; à droite, Russel présente de la main l'adresse où lui écrire. Sur
+   l'accueil, une feuille qui glisse sur l'aube ; sur la page Contact, la page entière. */
+.contact {
+  display: grid;
+  gap: var(--space-8);
+  overflow: hidden;
+  padding: var(--space-16) var(--grid-mobile-reference-margin) 0;
+}
+
+/* Sur l'accueil, la feuille arrondie glisse sur l'aube. */
+.feuille {
+  margin-block-start: calc(-1 * var(--space-10));
+  border-radius: var(--space-10) var(--space-10) 0 0;
+}
+
+/* Sur la page Contact, l'en-tête flottant se pose au-dessus. */
+.page {
+  min-height: 100svh;
+  padding-block-start: calc(var(--space-24) + var(--space-4));
+}
+
+.ecrire {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+
+.ecrire > p {
+  margin: 0;
+}
+
+.titre {
+  color: var(--color-violet-lilac);
+  font-family: var(--font-family-display);
+  font-size: min(24vw, 13rem);
+  font-weight: 900;
+  line-height: 0.8;
+  text-transform: uppercase;
+}
+
+/* Adresse et copie (composant partagé) : repeintes pour le studio. */
+.adresse p {
+  margin: 0;
+}
+
+.adresse a {
+  color: var(--color-text-on-dark);
+}
+
+.adresse button {
+  border-color: var(--color-violet-lilac);
+  color: var(--color-violet-lilac);
+}
+
+.adresse button:hover {
+  background: var(--color-violet-lilac);
+  color: var(--color-text-on-light);
+}
+
+.adresse [role='status'] {
+  color: var(--color-nature-seaglass);
+}
+
+.liens {
+  margin-block-start: var(--space-4);
+}
+
+/* La main tendue vers la gauche : le portrait se tient à droite, coupé net par le bas du studio. */
+.presentation {
+  justify-self: end;
+  width: min(92vw, 30rem);
+  margin-inline-end: calc(-1 * var(--grid-mobile-reference-margin));
+}
+
+.geste {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 768px) {
+  .contact {
+    grid-template-columns: minmax(0, 1fr) min(40vw, 38rem);
+    align-items: end;
+    min-height: 100svh;
+    padding: var(--space-24) var(--space-10) 0;
+  }
+
+  .ecrire {
+    align-self: center;
+    padding-block-end: var(--space-16);
+  }
+
+  .titre {
+    font-size: min(15vw, 14rem);
+  }
+
+  .presentation {
+    width: 100%;
+    margin: 0;
+  }
+}
