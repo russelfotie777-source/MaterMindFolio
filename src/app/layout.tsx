@@ -8,11 +8,13 @@ import '@/styles/global.css';
 import { Entete } from '@/components/Entete';
 import { PiedDePage } from '@/components/PiedDePage';
 import { lireCompetences } from '@/lib/competences';
+import { lireLieux } from '@/lib/lieux';
 import { lireProfil } from '@/lib/faits/profil';
 import { lireProjets } from '@/lib/faits/projets';
 import { type IdDerive, lireDerive, lireMediaProjet } from '@/lib/media';
 import { POLICE_AFFICHE, POLICE_DM_SANS } from '@/lib/police';
 import { SITE_URL } from '@/lib/site';
+import { MASQUE_TERRE } from '@/lib/terre';
 import { type TexturesUnivers, UniversSite } from '@/monde/UniversSite';
 import { IDS_CARTES } from '@/visite/corps';
 
@@ -74,6 +76,8 @@ function texturesUnivers(): TexturesUnivers {
     }),
     liens: projets.map((projet) => `/projets/${projet.slug}`),
     slugs: projets.map((projet) => projet.slug),
+    masqueTerre: MASQUE_TERRE,
+    lieux: lireLieux().map(({ latitude, longitude, base }) => ({ latitude, longitude, base })),
   };
 }
 

@@ -114,6 +114,15 @@ export default function Fabrication() {
           </section>
 
           <section className={`${page.rubrique} ${styles.bloc}`}>
+            <h2>Globe</h2>
+            <p>
+              Terres émergées : Natural Earth, échelle 1:110 millions, domaine public, rasterisées en un
+              masque de 1 024 × 512 px (24 Ko). Les lieux viennent des faits des projets : le pays de chaque
+              organisation et l’équipe de Batobaye Market.
+            </p>
+          </section>
+
+          <section className={`${page.rubrique} ${styles.bloc}`}>
             <h2>Sources des faits</h2>
             <div className={styles.registre}>
               {projets.map((projet) => (

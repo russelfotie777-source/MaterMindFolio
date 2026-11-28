@@ -28,7 +28,9 @@ const BRUIT = /* glsl */ `
   }
 `;
 
-// Ciel : dôme vu de l'intérieur. Zénith violet nuit, horizon rose, halo d'or autour du soleil levant.
+// Ciel : dôme vu de l'intérieur. À l'aube, zénith violet nuit, horizon rose, halo d'or autour du soleil
+// levant ; la nuit (uNuit = 1, décision de Russel du 27 novembre 2026), un noir violet vivant et un horizon
+// encore pourpre, sans soleil.
 export const CIEL = {
   vertex: /* glsl */ `
     varying vec3 vDirection;
@@ -39,39 +41,42 @@ export const CIEL = {
   `,
   fragment: /* glsl */ `
     uniform vec3 uSoleil;
+    uniform float uNuit;
     varying vec3 vDirection;
     void main() {
       vec3 d = normalize(vDirection);
       float h = d.y;
-      vec3 horizon = vec3(0.98, 0.50, 0.62);
-      vec3 bas = vec3(0.62, 0.22, 0.66);
-      vec3 milieu = vec3(0.30, 0.10, 0.52);
-      vec3 zenith = vec3(0.045, 0.025, 0.11);
+      vec3 horizon = mix(vec3(0.98, 0.50, 0.62), vec3(0.26, 0.10, 0.38), uNuit);
+      vec3 bas = mix(vec3(0.62, 0.22, 0.66), vec3(0.13, 0.05, 0.25), uNuit);
+      vec3 milieu = mix(vec3(0.30, 0.10, 0.52), vec3(0.05, 0.025, 0.12), uNuit);
+      vec3 zenith = mix(vec3(0.045, 0.025, 0.11), vec3(0.014, 0.009, 0.038), uNuit);
       vec3 couleur = mix(horizon, bas, smoothstep(0.0, 0.06, h));
       couleur = mix(couleur, milieu, smoothstep(0.04, 0.22, h));
       couleur = mix(couleur, zenith, smoothstep(0.18, 0.75, h));
       vec3 soleil = normalize(uSoleil);
       float proche = max(dot(d, soleil), 0.0);
-      couleur += vec3(1.0, 0.62, 0.28) * pow(proche, 18.0) * 0.85;
-      couleur += vec3(1.0, 0.38, 0.52) * pow(proche, 3.0) * 0.22 * (1.0 - smoothstep(0.0, 0.5, h));
-      couleur = mix(couleur, vec3(0.16, 0.06, 0.28), smoothstep(0.0, -0.12, h));
+      float jour = 1.0 - uNuit;
+      couleur += vec3(1.0, 0.62, 0.28) * pow(proche, 18.0) * 0.85 * jour;
+      couleur += vec3(1.0, 0.38, 0.52) * pow(proche, 3.0) * 0.22 * (1.0 - smoothstep(0.0, 0.5, h)) * jour;
+      couleur = mix(couleur, mix(vec3(0.16, 0.06, 0.28), vec3(0.05, 0.02, 0.10), uNuit), smoothstep(0.0, -0.12, h));
       gl_FragColor = vec4(couleur, 1.0);
     }
   `,
 };
 
-// Étoiles : points scintillants sur la voûte, plus nombreux vers le zénith.
+// Étoiles : points scintillants sur la voûte, plus nombreux vers le zénith, plus vifs la nuit.
 export const ETOILES = {
   vertex: /* glsl */ `
     uniform float uTemps;
     uniform float uPixel;
+    uniform float uNuit;
     attribute float aGraine;
     varying float vEclat;
     void main() {
       vec4 vue = modelViewMatrix * vec4(position, 1.0);
       gl_Position = projectionMatrix * vue;
       float scintille = 0.6 + 0.4 * sin(uTemps * (1.2 + aGraine * 2.5) + aGraine * 40.0);
-      vEclat = scintille * (0.45 + aGraine * 0.55);
+      vEclat = scintille * (0.45 + aGraine * 0.55) * mix(0.7, 1.25, uNuit);
       gl_PointSize = (1.0 + aGraine * 2.2) * uPixel;
     }
   `,
@@ -86,7 +91,8 @@ export const ETOILES = {
 };
 
 // Mer de nuages : un grand plan dont le relief et la lumière viennent du même bruit animé ; les crêtes
-// tournées vers le soleil s'éclairent d'or et de rose, les creux restent violets.
+// tournées vers le soleil s'éclairent d'or et de rose, les creux restent violets. La nuit, seules les
+// crêtes gardent un reflet lilas.
 export const NUAGES = {
   vertex: /* glsl */ `
     uniform float uTemps;
@@ -106,28 +112,29 @@ export const NUAGES = {
   fragment: /* glsl */ `
     uniform vec3 uSoleil;
     uniform vec3 uCamera;
+    uniform float uNuit;
     varying vec3 vMonde;
     varying float vRelief;
     void main() {
-      vec3 creux = vec3(0.20, 0.09, 0.40);
-      vec3 flanc = vec3(0.55, 0.30, 0.78);
-      vec3 crete = vec3(1.0, 0.80, 0.90);
+      vec3 creux = mix(vec3(0.20, 0.09, 0.40), vec3(0.035, 0.018, 0.08), uNuit);
+      vec3 flanc = mix(vec3(0.55, 0.30, 0.78), vec3(0.10, 0.05, 0.21), uNuit);
+      vec3 crete = mix(vec3(1.0, 0.80, 0.90), vec3(0.34, 0.27, 0.50), uNuit);
       float r = smoothstep(0.3, 0.78, vRelief);
       vec3 couleur = mix(creux, flanc, smoothstep(0.0, 0.55, r));
       couleur = mix(couleur, crete, smoothstep(0.55, 1.0, r));
       vec3 vue = vMonde - uCamera;
       vec2 versSoleil = normalize(uSoleil.xz);
       float face = pow(max(dot(normalize(vue.xz), versSoleil), 0.0), 6.0);
-      couleur += vec3(1.0, 0.55, 0.30) * face * r * 0.45;
+      couleur += vec3(1.0, 0.55, 0.30) * face * r * 0.45 * (1.0 - uNuit);
       float distance = length(vue.xz);
-      couleur = mix(couleur, vec3(0.98, 0.52, 0.66), smoothstep(350.0, 2200.0, distance));
+      couleur = mix(couleur, mix(vec3(0.98, 0.52, 0.66), vec3(0.24, 0.10, 0.36), uNuit), smoothstep(350.0, 2200.0, distance));
       gl_FragColor = vec4(couleur, 1.0);
     }
   `,
 };
 
 // Fuji : éclairage simple venu du soleil, neige au sommet qui descend en coulées dans les ravines,
-// voile d'horizon rose sur le pied.
+// voile d'horizon rose sur le pied. La nuit, une neige bleutée sur une roche presque noire.
 export const FUJI = {
   vertex: /* glsl */ `
     varying vec3 vNormale;
@@ -147,6 +154,7 @@ export const FUJI = {
   fragment: /* glsl */ `
     uniform vec3 uSoleil;
     uniform vec3 uCamera;
+    uniform float uNuit;
     varying vec3 vNormale;
     varying vec3 vMonde;
     varying vec3 vLocal;
@@ -156,18 +164,26 @@ export const FUJI = {
       vec3 n = normalize(vNormale);
       float lumiere = max(dot(n, normalize(uSoleil)), 0.0);
       float face = max(dot(n, normalize(uCamera - vMonde)), 0.0);
-      vec3 roche = mix(vec3(0.07, 0.06, 0.20), vec3(0.24, 0.14, 0.44), lumiere * 0.8 + face * 0.25);
+      vec3 roche = mix(
+        mix(vec3(0.07, 0.06, 0.20), vec3(0.045, 0.032, 0.11), uNuit),
+        mix(vec3(0.24, 0.14, 0.44), vec3(0.13, 0.08, 0.25), uNuit),
+        lumiere * 0.8 + face * 0.25
+      );
       float a = atan(vLocal.x, vLocal.z);
       float lobes = fbm(vec2(a * 5.0, 3.1));
       float coulees = pow(fbm(vec2(a * 30.0, vHauteur * 1.2)), 2.2);
       float bord = 0.78 - lobes * 0.12 - coulees * 0.5;
       float neige = smoothstep(bord, bord + 0.02, vHauteur);
-      vec3 blanc = mix(vec3(0.80, 0.74, 0.96), vec3(1.0, 0.95, 0.98), lumiere * 0.7 + face * 0.4);
+      vec3 blanc = mix(
+        mix(vec3(0.80, 0.74, 0.96), vec3(0.30, 0.30, 0.46), uNuit),
+        mix(vec3(1.0, 0.95, 0.98), vec3(0.52, 0.52, 0.70), uNuit),
+        lumiere * 0.7 + face * 0.4
+      );
       vec3 couleur = mix(roche, blanc, neige);
-      couleur += vec3(1.0, 0.45, 0.58) * pow(1.0 - face, 3.0) * 0.22;
+      couleur += vec3(1.0, 0.45, 0.58) * pow(1.0 - face, 3.0) * 0.22 * (1.0 - uNuit);
       float distance = length(vMonde - uCamera);
       float pied = 1.0 - smoothstep(0.0, 0.25, vHauteur);
-      couleur = mix(couleur, vec3(0.86, 0.46, 0.70), clamp(smoothstep(500.0, 2200.0, distance) * 0.5 + pied * 0.35, 0.0, 1.0));
+      couleur = mix(couleur, mix(vec3(0.86, 0.46, 0.70), vec3(0.20, 0.09, 0.32), uNuit), clamp(smoothstep(500.0, 2200.0, distance) * 0.5 + pied * 0.35, 0.0, 1.0));
       gl_FragColor = vec4(couleur, 1.0);
     }
   `,
@@ -253,13 +269,15 @@ export const SOLEIL = {
     }
   `,
   fragment: /* glsl */ `
+    uniform float uNuit;
     varying vec2 vUv;
     void main() {
       float d = length(vUv - 0.5) * 2.0;
       float disque = smoothstep(0.24, 0.22, d);
       float couronne = pow(max(1.0 - d, 0.0), 2.6) * 0.75;
       vec3 couleur = mix(vec3(1.0, 0.55, 0.35), vec3(1.0, 0.93, 0.78), disque);
-      gl_FragColor = vec4(couleur, max(disque, couronne));
+      // La nuit, le soleil est sous l'horizon : il s'efface.
+      gl_FragColor = vec4(couleur, max(disque, couronne) * (1.0 - uNuit));
     }
   `,
 };
@@ -358,6 +376,28 @@ export const TRAINEE = {
       float face = abs(dot(normalize(vNormale), normalize(vVue)));
       float alpha = corps * (0.55 + 0.45 * pow(face, 1.0 + k * 3.0)) * uOpacite;
       gl_FragColor = vec4(couleur, alpha);
+    }
+  `,
+};
+
+// Points des terres du globe : des disques nets, lilas, à taille fixe à l'écran à distance égale ; plus
+// lumineux la nuit, comme les étoiles.
+export const POINTS_TERRE = {
+  vertex: /* glsl */ `
+    uniform float uPixel;
+    uniform float uTaille;
+    void main() {
+      vec4 vue = modelViewMatrix * vec4(position, 1.0);
+      gl_Position = projectionMatrix * vue;
+      gl_PointSize = uTaille * uPixel * (300.0 / -vue.z);
+    }
+  `,
+  fragment: /* glsl */ `
+    uniform vec3 uCouleur;
+    void main() {
+      float d = length(gl_PointCoord - 0.5);
+      if (d > 0.5) discard;
+      gl_FragColor = vec4(uCouleur, smoothstep(0.5, 0.36, d));
     }
   `,
 };

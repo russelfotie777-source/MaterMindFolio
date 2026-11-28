@@ -45,8 +45,25 @@ export const FRAGMENTS = [
   { rayon: 1.8, distance: 34, inclinaison: -0.2, vitesse: 0.14, phase: 4.6 },
 ] as const;
 
-// Indice de la station des compétences dans les sections de l'accueil : après l'ouverture et les six îles.
-export const INDEX_COMPETENCES = ILES.length + 1;
+// Sections de l'accueil : l'ouverture (le jour puis la nuit qui tombe sur le ciel), la descente (du ciel
+// étoilé jusqu'à la mer de nuages, décision de Russel du 28 novembre 2026 : « quelque chose de vaste et
+// immersif, la descente est trop courte »), les six îles, l'astéroïde des compétences, puis le final.
+export const PREMIERE_ILE = 2;
+export const INDEX_COMPETENCES = PREMIERE_ILE + ILES.length;
+export const INDEX_TERRE = INDEX_COMPETENCES + 1;
+
+// La Terre (décision de Russel du 28 novembre 2026) : un globe de points suspendu dans le ciel, à droite du
+// chemin, hors du cône du Fuji et de la chute de l'astéroïde. Il tourne lentement autour de la longitude
+// qui montre ensemble Douala, la France et l'Inde.
+export const TERRE = { centre: [150, 112, -830] as Vecteur, rayon: 34, longitudeFace: 38, inclinaison: 0.22 };
+
+// Face au globe : il tient le tiers droit du cadre, le texte le reste ; en portrait, le tiers haut.
+export function poseTerre(portrait: boolean): Pose {
+  const [x, y, z] = TERRE.centre;
+  return portrait
+    ? { position: [x - 80, y - 30, z + 215], cible: [x, y - 46, z] }
+    : { position: [x - 120, y - 16, z + 118], cible: [x - 38, y - 2, z + 4] };
+}
 
 // Face à l'astéroïde, depuis le chemin : la roche tient le tiers droit du cadre devant le soleil levant,
 // le texte le reste ; en portrait, elle tient le tiers haut et le texte se tient dessous. La caméra reste
@@ -58,10 +75,39 @@ export function poseCompetences(portrait: boolean): Pose {
     : { position: [-6, 46, z + 113], cible: [x - 25, y - 1, z - 16] };
 }
 
-// Poses de la caméra, une par section de la page d'accueil : ouverture, six projets, compétences, final.
-// En portrait, l'écran entier tient dans le tiers haut du cadre et le cartouche se tient dessous.
+// Poses de la caméra, une par section de la page d'accueil : le ciel, la descente, six projets,
+// compétences, final. En portrait, l'écran entier tient dans le tiers haut du cadre et le cartouche se
+// tient dessous.
+// Le ciel : haut au-dessus de la mer de nuages, parmi les planètes, face au Fuji et à l'horizon. La
+// descente : la caméra a plongé vers les nuages et regarde les îles en contrebas, devant elle.
+export const CIEL: Pose = { position: [60, 760, 900], cible: [-40, 120, -700] };
+export const DESCENTE: Pose = { position: [-10, 120, 300], cible: [0, 18, -260] };
+
+// Pierres de la descente : un champ de basalte flottant le long de la plongée, de part et d'autre du
+// chemin, jamais sur lui. Elles défilent près de la caméra : c'est leur parallaxe qui donne la vitesse.
+export const PIERRES_DESCENTE: { position: Vecteur; rayon: number }[] = (() => {
+  let s = 2370;
+  const hasard = () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+  const [a, b, c] = [CIEL.position, DESCENTE.position, [0, 30, -60] as Vecteur];
+  const point = (t: number): Vecteur => {
+    const [p, q, u] = t < 0.6 ? [a, b, t / 0.6] : [b, c, (t - 0.6) / 0.4];
+    return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, p[2] + (q[2] - p[2]) * u];
+  };
+  return Array.from({ length: 26 }, (_, i) => {
+    const [x, y, z] = point((i + 0.5) / 26);
+    const cote = i % 2 === 0 ? -1 : 1;
+    const ecart = 28 + hasard() * 110;
+    return {
+      position: [x + cote * ecart, Math.max(y + (hasard() - 0.5) * 60, 36), z + (hasard() - 0.5) * 40],
+      rayon: 2.5 + hasard() * (ecart > 80 ? 12 : 6),
+    };
+  });
+})();
+
 export function poses(portrait: boolean): Pose[] {
-  const accueil: Pose = { position: [0, 16, 70], cible: [0, 30, -400] };
   const projets = ILES.map(({ cote }, k): Pose => {
     const [x, y, z] = centreEcran(k);
     return portrait
@@ -70,20 +116,20 @@ export function poses(portrait: boolean): Pose[] {
   });
   const [fx, fy, fz] = FUJI.position;
   const final: Pose = { position: [fx * 0.4, 60, fz + 520], cible: [fx, fy + FUJI.hauteur * 0.55, fz] };
-  return [accueil, ...projets, poseCompetences(portrait), final];
+  return [CIEL, DESCENTE, ...projets, poseCompetences(portrait), poseTerre(portrait), final];
 }
 
 // Progression de la caméra d'après le défilement : chaque section a un palier où la caméra reste immobile
-// pendant la lecture (du haut de la section jusqu'à ce que son bas atteigne le bas de l'écran), puis le
-// trajet vers la section suivante occupe la hauteur d'un écran. Résultat : un nombre de 0 à n - 1.
+// pendant la lecture, puis un trajet vers la section suivante, pris sur la fin de la section : un écran par
+// défaut, plus pour un grand voyage (`trajet`, en écrans). Résultat : un nombre de 0 à n - 1.
 export function progression(
   defilement: number,
-  sections: readonly { haut: number; hauteur: number }[],
+  sections: readonly { haut: number; hauteur: number; trajet?: number }[],
   ecran: number,
 ) {
   for (let i = 0; i < sections.length - 1; i++) {
-    const { haut, hauteur } = sections[i]!;
-    const finPalier = haut + Math.max(hauteur - ecran, 0);
+    const { haut, hauteur, trajet = 1 } = sections[i]!;
+    const finPalier = haut + Math.max(hauteur - ecran * trajet, 0);
     const suivant = sections[i + 1]!.haut;
     if (defilement <= finPalier) return i;
     if (defilement < suivant) {
@@ -92,6 +138,14 @@ export function progression(
     }
   }
   return sections.length - 1;
+}
+
+// Jour, nuit, aube (décision de Russel du 27 novembre 2026) : le long du chemin de l'accueil, la nuit
+// couvre l'ouverture (le jour, blanc, est du HTML qui couvre le monde), les îles et l'astéroïde ; l'aube se
+// lève pendant le trajet de la dernière station vers le final. Résultat : 1 la nuit, 0 l'aube.
+export function nuitDuChemin(position: number, sections: number): number {
+  const x = Math.min(Math.max(position - (sections - 2), 0), 1);
+  return 1 - x * x * (3 - 2 * x);
 }
 
 // TRACE 237 : le monogramme flotte dans le tiers haut du cadre final, entre la caméra et le Fuji, au-dessus
@@ -133,7 +187,9 @@ export function poseEtude(k: number, portrait: boolean): Pose {
 // qui a sa propre scène. Une étude de cas regarde l'île de son projet ; les compétences, l'astéroïde ;
 // le contact, le Fuji et sa trace.
 export type VueDeRoute =
-  null | { arret: true } | { pose: Pose; ecran?: number; trace?: boolean; asteroide?: boolean };
+  | null
+  | { arret: true }
+  | { pose: Pose; ecran?: number; trace?: boolean; asteroide?: boolean; terre?: boolean };
 
 export function vueDeRoute(chemin: string, slugs: readonly string[], portrait: boolean): VueDeRoute {
   if (chemin === '/') return null;
@@ -149,10 +205,8 @@ export function vueDeRoute(chemin: string, slugs: readonly string[], portrait: b
   }
   if (chemin.startsWith('/competences')) return { pose: poseCompetences(portrait), asteroide: true };
   if (chemin.startsWith('/contact')) return { pose: etapes.at(-1)!, trace: true };
-  if (chemin.startsWith('/parcours')) {
-    const [fx, fy, fz] = FUJI.position;
-    return { pose: { position: [140, 45, -420], cible: [fx, fy + FUJI.hauteur * 0.45, fz] } };
-  }
+  // Le parcours regarde la Terre et ses lieux.
+  if (chemin.startsWith('/parcours')) return { pose: poseTerre(portrait), terre: true };
   // Résumé, fabrication, mentions et pages d'erreur : le ciel calme au-dessus de la mer de nuages.
   return { pose: { position: [0, 120, 160], cible: [0, 190, -900] } };
 }

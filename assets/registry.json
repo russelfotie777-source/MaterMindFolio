@@ -1599,6 +1599,48 @@
         "claudePublication": "derivative-verified-2026-10-21"
       },
       "integrityVerifiedAt": "2026-10-21"
+    },
+    {
+      "id": "H237-GEO-NE110-LAND",
+      "type": "public-domain-geodata",
+      "integrity": {
+        "algorithm": "sha256",
+        "value": "9e0729ee253ca7d7a5c4ae9395fb1902264c5377c52e224d13dd85010e2835d9"
+      },
+      "source": {
+        "kind": "natural-earth",
+        "author": "Natural Earth (Tom Patterson, Nathaniel Vaughn Kelso and contributors)",
+        "url": "https://github.com/nvkelso/natural-earth-vector/blob/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_110m_land.geojson",
+        "version": "5.2.0-pre",
+        "path": "design/assets/geo/ne_110m_land.geojson"
+      },
+      "rights": {
+        "status": "PUBLIC_DOMAIN",
+        "license": "Natural Earth terms of use: public domain",
+        "publication": "derivative-only"
+      },
+      "design": {
+        "status": [
+          "GLOBE_LAND_MASK"
+        ],
+        "heroApproval": false,
+        "constraints": [
+          "Contract section 3.1 point 11: no GeoJSON shipped to the client, only the rasterised mask.",
+          "Russel, 2026-11-28: the 3D Earth shows the places where he worked; places derive from validated facts (src/lib/lieux)."
+        ]
+      },
+      "transformations": [
+        "equirectangular-rasterisation-1024x512",
+        "webp-lossless"
+      ],
+      "derivatives": [
+        {
+          "path": "public/geo/terre-masque-1024-fbcd0e87.webp",
+          "sha256": "fbcd0e87a4c25d47f57542e1127ed5139b0856af239e6bf1da2e05ef7f486df0",
+          "script": "scripts/terre.ts"
+        }
+      ],
+      "integrityVerifiedAt": "2026-11-28"
     }
   ],
   "retired": [
