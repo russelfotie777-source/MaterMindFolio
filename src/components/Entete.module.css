@@ -1,35 +1,182 @@
+/* En-tête flottant (décision de Russel du 27 novembre 2026, d'après mariuscorp.com) : une pastille
+   blanche pleine posée au-dessus de la page. Son ombre dit qu'elle est au-dessus ; aucun flou, aucun verre.
+   Le nom en affiche, les liens au centre, l'appel au contact à droite. */
 .entete {
+  position: relative;
+  z-index: 3;
+  padding: var(--space-4) var(--grid-mobile-reference-margin) 0;
+}
+
+/* Sur l'accueil et les pages qui s'ouvrent sur le studio, la pastille se pose dessus. */
+:global(body:has([data-ouverture], [data-studio-haut])) .entete {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+}
+
+.pastille {
+  --focus: var(--color-state-focus-on-light);
+
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
   align-items: center;
-  justify-content: space-between;
-  padding: var(--space-4) var(--grid-mobile-reference-margin);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-label);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  gap: var(--space-4);
+  max-width: 70rem;
+  min-height: 60px;
+  margin-inline: auto;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-6);
+  border-radius: 999px;
+  background: var(--color-surface-paper);
+  color: var(--color-text-on-light);
+  box-shadow:
+    0 1px 2px rgb(23 21 31 / 0.08),
+    0 12px 32px -16px rgb(23 21 31 / 0.35);
+  font-size: var(--font-size-proof);
+  font-weight: var(--font-weight-interface-strong);
+}
+
+.pastille :focus-visible {
+  outline-color: var(--focus);
+}
+
+.site {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-target-minimum);
+  color: var(--color-violet-depth);
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-project-mobile);
+  font-weight: 900;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.liens {
+  display: flex;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liens a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-target-minimum);
+  text-decoration: none;
+}
+
+.liens a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.enLigne {
+  margin-inline: auto;
+}
+
+/* Menu du téléphone : un bouton « Menu » qui ouvre la liste sous la pastille. */
+.menu {
+  position: relative;
+  margin-inline-start: auto;
+}
+
+.menu summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-target-minimum);
+  padding-inline: var(--space-4);
+  border-radius: 999px;
+  background: var(--color-surface-paper-tint);
+  cursor: pointer;
+  list-style: none;
+}
+
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu nav {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + var(--space-2));
+  min-width: 12rem;
+  padding: var(--space-2);
+  border-radius: 16px;
+  background: var(--color-surface-paper);
+  box-shadow:
+    0 1px 2px rgb(23 21 31 / 0.08),
+    0 16px 40px -16px rgb(23 21 31 / 0.45);
+}
+
+.menu .liens {
+  flex-direction: column;
+  gap: 0;
+}
+
+.menu .liens a {
+  width: 100%;
+  padding-inline: var(--space-3);
+  border-radius: 8px;
+}
+
+.menu .liens a:hover {
+  background: var(--color-surface-paper-tint);
+  text-decoration: none;
+}
+
+.contact {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-target-minimum);
+  padding-inline: var(--space-6);
+  border-radius: 999px;
+  background: var(--color-violet-depth);
+  color: var(--color-surface-paper);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 200ms ease,
+    scale 100ms var(--motion-easing-interface);
+}
+
+.contact:hover {
+  background: var(--color-violet-primary);
+}
+
+.contact:active {
+  scale: 0.97;
+}
+
+@media (max-width: 767px) {
+  .enLigne {
+    display: none;
+  }
+
+  .pastille {
+    gap: var(--space-2);
+    padding-inline-start: var(--space-4);
+  }
+
+  .contact {
+    padding-inline: var(--space-4);
+  }
 }
 
 @media (min-width: 768px) {
   .entete {
-    padding: var(--space-6) var(--space-10);
+    padding-inline: var(--space-10);
   }
-}
 
-/* Sur l'ouverture de l'accueil, l'en-tête se pose sur le décor plein cadre (DR-1, vue A01). */
-:global(body:has([data-ouverture])) .entete {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: 0;
-  z-index: 1;
+  .menu {
+    display: none;
+  }
 }
 
 .evitement {
   position: absolute;
   inset-block-start: var(--space-2);
   inset-inline-start: var(--space-2);
-  z-index: 1;
+  z-index: 4;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-control);
   background: var(--color-surface-paper);
@@ -39,28 +186,6 @@
 
 .evitement:focus {
   transform: none;
-}
-
-.site,
-.liens a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--size-target-minimum);
-  text-decoration: none;
-}
-
-.site:hover,
-.liens a:hover {
-  text-decoration: underline;
-}
-
-.liens {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-6);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 @media print {
