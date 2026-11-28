@@ -723,6 +723,54 @@
       "integrityVerifiedAt": "2026-10-21"
     },
     {
+      "id": "H237-TYPE-AFFICHE-237",
+      "type": "production-display-font",
+      "integrity": {
+        "algorithm": "sha256",
+        "value": "229c7682f64b499668d2f47ac803bbde0b5a63225326c8659ea436748ab29965"
+      },
+      "source": {
+        "kind": "official-google-fonts-build",
+        "author": "The Hubot Sans Project Authors (GitHub)",
+        "url": "https://github.com/github/hubot-sans/tree/d4b2f67cd7686f5907296d3f027112bbc4f69f42/googlefonts/variable",
+        "path": "design/assets/type/HubotSans[wdth,wght].ttf"
+      },
+      "rights": {
+        "status": "APPROVED_SOURCE",
+        "license": "SIL Open Font License 1.1",
+        "reservedFontName": "Hubot",
+        "publication": "public-renamed-derivative",
+        "licenseFile": {
+          "path": "design/assets/type/OFL-Hubot-Sans.txt",
+          "sha256": "9593ae8ccefcbd9f3dea9e4da74b421ea04da7f597e8e64250f6419fc6032139"
+        }
+      },
+      "design": {
+        "status": [
+          "DISPLAY_WORDS_ONLY"
+        ],
+        "heroApproval": false,
+        "constraints": [
+          "Russel, 2026-11-27: a narrow poster face for giant words only, different from mariuscorp.com's Tanker; DM Sans stays for all text.",
+          "Renamed 'Affiche 237' because 'Hubot' is a Reserved Font Name and the derivative is instanced and subset."
+        ]
+      },
+      "transformations": [
+        "instance wdth=75 wght=900",
+        "French Latin subset",
+        "name table renamed",
+        "WOFF2"
+      ],
+      "derivatives": [
+        {
+          "path": "public/fonts/affiche-237-9707491c.woff2",
+          "sha256": "9707491c64d900be36e38d5a42b3b542daacdb198b3d38818a2c4c3c779f7fde",
+          "script": "scripts/font-affiche.sh"
+        }
+      ],
+      "integrityVerifiedAt": "2026-11-27"
+    },
+    {
       "id": "H237-PROJ-FAST-D",
       "type": "public-product-interface-capture",
       "dimensions": {
