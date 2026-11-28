@@ -33,9 +33,7 @@
 }
 
 .signature {
-  font-size: var(--font-size-label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--font-size-proof);
 }
 
 @media print {
