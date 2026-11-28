@@ -7,9 +7,8 @@
   align-items: center;
   gap: var(--space-3);
   color: var(--color-solar-trace);
-  font-size: var(--font-size-label);
+  font-size: var(--font-size-proof);
   font-weight: var(--font-weight-label);
-  letter-spacing: 0.24em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -32,10 +31,8 @@
 
 .meta {
   color: #c9a0ff;
-  font-size: var(--font-size-label);
+  font-size: var(--font-size-proof);
   font-weight: var(--font-weight-label);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 /* Nom vivant : grand titre de marque. */
@@ -48,8 +45,7 @@
   letter-spacing: -0.045em;
 }
 
-/* Chaque lettre porte son propre dégradé, du blanc au rose de la trace et à la glycine,
-   pour rester peinte quand elle se lève dans le masque de son mot. */
+/* Lettres pleines, sans dégradé (règle d'interface de Russel) : chacune se lève dans le masque de son mot. */
 .mot {
   display: inline-block;
   overflow: hidden;
@@ -60,9 +56,7 @@
 
 .lettre {
   display: inline-block;
-  background: linear-gradient(180deg, #ffffff 22%, #ffd6ec 62%, #c9a0ff 100%);
-  background-clip: text;
-  color: transparent;
+  color: var(--color-text-on-dark);
 }
 
 /* Appel : le texte et un cercle tracé du rose de la trace ; au survol, le cercle se remplit et la flèche
@@ -149,10 +143,6 @@
 }
 
 @media (min-width: 768px) {
-  .meta {
-    letter-spacing: 0.18em;
-  }
-
   .nom {
     font-size: clamp(3.4rem, 5.2vw, 6rem);
   }
