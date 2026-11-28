@@ -11,7 +11,9 @@ import {
   Vector3,
 } from 'three';
 
-import { graine, octaves } from '@/visite/scene/basalte';
+import { bruit, graine, icosphere, octaves } from '@/visite/scene/basalte';
+
+import { ASTEROIDE } from '../parcours';
 
 // Géométries procédurales du monde : aucune n'est téléchargée, toutes sont déterministes.
 
@@ -194,4 +196,56 @@ export function cadreEcran(largeur: number, hauteur: number, versTexte: 1 | -1) 
   }
   tube.setAttribute('color', new BufferAttribute(couleurs, 3));
   return tube;
+}
+
+// Chemin de la chute de l'astéroïde : du départ hors cadre au point de repos, par un passage intermédiaire.
+export function cheminAsteroide() {
+  return new CatmullRomCurve3(
+    [ASTEROIDE.depart, ASTEROIDE.passage, ASTEROIDE.repos].map((p) => new Vector3(...p)),
+    false,
+    'centripetal',
+  );
+}
+
+// Astéroïde des compétences : masse irrégulière allongée, grain d'agrégat, pores et cratères à rebord, en
+// roche violette plus sombre que les îles ; les fonds de cratère s'assombrissent, les rebords s'éclairent.
+// Déterministe, comme les pierres de basalte.
+export function asteroide(rayon: number, depart: number, segments = 48) {
+  const geometrie = icosphere(segments);
+  const hasard = graine(depart);
+  const sel = Math.floor(hasard() * 1e6);
+  const crateres = Array.from({ length: 9 }, () => ({
+    direction: new Vector3(hasard() - 0.5, hasard() - 0.5, hasard() - 0.5).normalize(),
+    ouverture: 0.18 + hasard() * 0.3,
+    profondeur: 0.06 + hasard() * 0.08,
+  }));
+  const positions = geometrie.getAttribute('position');
+  const couleurs = new Float32Array(positions.count * 3);
+  const base = new Color('#6a5a8f');
+  const normale = new Vector3();
+  for (let i = 0; i < positions.count; i++) {
+    normale.set(positions.getX(i), positions.getY(i), positions.getZ(i));
+    const { x, y, z } = normale;
+    const masse = 0.28 * octaves(x * 1.1, y * 1.1, z * 1.1, sel, 4);
+    const grain = 0.035 * octaves(x * 7, y * 7, z * 7, sel + 3, 3);
+    const pores = bruit(x * 16, y * 16, z * 16, sel + 9) > 0.72 ? 0.03 : 0;
+    let relief = 0;
+    let teinte = 1 + grain * 4 - pores * 5;
+    for (const { direction, ouverture, profondeur } of crateres) {
+      const ecart = normale.angleTo(direction);
+      if (ecart > ouverture) continue;
+      // Bol creusé au centre, rebord relevé juste avant le bord du cratère.
+      const t = ecart / ouverture;
+      const bol = -profondeur * (1 - t * t);
+      const rebord = profondeur * 0.45 * Math.exp(-((t - 0.85) ** 2) / 0.012);
+      relief += bol + rebord;
+      teinte += bol * 6 + rebord * 4;
+    }
+    const echelle = rayon * (1 + masse + grain - pores + relief);
+    positions.setXYZ(i, x * echelle * 1.3, y * echelle * 0.78, z * echelle * 1.02);
+    couleurs.set([base.r * teinte, base.g * teinte, base.b * teinte], i * 3);
+  }
+  geometrie.setAttribute('color', new BufferAttribute(couleurs, 3));
+  geometrie.computeVertexNormals();
+  return geometrie;
 }

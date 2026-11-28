@@ -35,9 +35,12 @@ import {
 import type { IdCarte } from '@/visite/corps';
 
 import {
+  ASTEROIDE,
   ECRAN as DALLE,
+  FRAGMENTS,
   FUJI as MONT,
   ILES,
+  INDEX_COMPETENCES,
   type Pose,
   poses,
   progression,
@@ -45,7 +48,7 @@ import {
   type Vecteur,
 } from '../parcours';
 import { animerCartouches, type Cartouches, type Point } from './cartouches';
-import { cadreEcran } from './geometries';
+import { cadreEcran, cheminAsteroide } from './geometries';
 import {
   CIEL,
   COMETE,
@@ -56,6 +59,7 @@ import {
   NUAGES,
   PETALES,
   SOLEIL as SHADER_SOLEIL,
+  TRAINEE,
 } from './shaders';
 import { tubesMonogramme } from './trace';
 import { type MateriauxMonde, Univers } from './Univers';
@@ -82,10 +86,11 @@ extend({
 
 export type TexturesMonde = { cartes: Record<IdCarte, string>; ecrans: string[]; liens: string[] };
 // Page affichée par le monde : les sections de l'accueil, un point de vue fixe (avec l'écran de projet à
-// charger, le conteneur du cartouche qu'il relie et le monogramme à tracer s'il le faut), ou l'arrêt.
+// charger, le conteneur du cartouche qu'il relie, le monogramme à tracer ou l'astéroïde à faire tomber
+// s'il le faut), ou l'arrêt.
 export type PageMonde =
   | { sections: readonly HTMLElement[] }
-  | { pose: Pose; ecran?: number; cartouche?: HTMLElement | null; trace?: boolean }
+  | { pose: Pose; ecran?: number; cartouche?: HTMLElement | null; trace?: boolean; asteroide?: boolean }
   | { arret: true };
 export type Monde = { definirPage: (page: PageMonde) => void; detruire: () => void };
 
@@ -202,6 +207,32 @@ export async function monterMonde(
         return tube;
       }),
       materiau: new MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
+    },
+    // Astéroïde des compétences : roche chauffée à blanc pendant la chute, traînée de lumière, fragments
+    // qui s'éclairent du rose de la trace quand leur domaine est survolé.
+    asteroide: {
+      roche: new MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.95,
+        metalness: 0,
+        emissive: new Color('#ff4a1f'),
+        emissiveIntensity: 0,
+      }),
+      trainee: shader(
+        TRAINEE,
+        { uTete: { value: 0 }, uLongueur: { value: 0.3 }, uOpacite: { value: 0 } },
+        { transparent: true, depthWrite: false },
+      ),
+      fragments: FRAGMENTS.map(
+        () =>
+          new MeshStandardMaterial({
+            vertexColors: true,
+            roughness: 0.95,
+            metalness: 0,
+            emissive: new Color('#f06aa6'),
+            emissiveIntensity: 0,
+          }),
+      ),
     },
     corps: CORPS.map(({ id, rayon, position, anneau, emissif }) => ({
       rayon,
@@ -361,6 +392,112 @@ export async function monterMonde(
   let precedent = performance.now();
   let premiere = true;
 
+  // Astéroïde des compétences : invisible jusqu'à sa chute, jouée une seule fois par visite, quand la caméra
+  // arrive à sa station ou sur la page des compétences. Il descend son chemin en décélérant, chauffé à blanc
+  // puis refroidi ; sa traînée se résorbe une fois la roche posée, et ses quatre fragments, un par domaine,
+  // s'en détachent pour graviter autour. Survoler ou focaliser un domaine dans le texte éclaire son fragment.
+  const cheminChute = cheminAsteroide();
+  const chute = { t: 0, lancee: false, posee: false, eclosion: 0 };
+  const objets: Record<string, Object3D | undefined> = {};
+  const objet = (nom: string) => (objets[nom] ??= store.getState().scene.getObjectByName(nom));
+  const tomber = () => {
+    if (chute.lancee) return;
+    chute.lancee = true;
+    const roche = objet('asteroide');
+    const trainee = objet('trainee');
+    if (roche) roche.visible = true;
+    if (trainee) trainee.visible = true;
+    materiaux.asteroide.roche.emissiveIntensity = 0.7;
+    materiaux.asteroide.trainee.uniforms.uOpacite!.value = 1;
+    gsap.to(chute, {
+      t: 1,
+      duration: ASTEROIDE.chute,
+      ease: 'power2.out',
+      onComplete: () => {
+        chute.posee = true;
+        gsap.to(materiaux.asteroide.roche, {
+          emissiveIntensity: 0,
+          duration: ASTEROIDE.refroidissement,
+          ease: 'power1.out',
+        });
+        gsap.to(materiaux.asteroide.trainee.uniforms.uOpacite!, {
+          value: 0,
+          duration: 1.4,
+          ease: 'power1.in',
+          onComplete: () => {
+            if (trainee) trainee.visible = false;
+          },
+        });
+        gsap.to(materiaux.asteroide.trainee.uniforms.uLongueur!, {
+          value: 0.02,
+          duration: 1.4,
+          ease: 'power1.in',
+        });
+        gsap.to(chute, { eclosion: 1, duration: 1.3, delay: 0.2, ease: 'power2.out' });
+      },
+    });
+  };
+  let domaineActif = -1;
+  const surDomaine = (evenement: Event) => {
+    const domaine =
+      evenement.target instanceof Element ? evenement.target.closest<HTMLElement>('[data-domaine]') : null;
+    domaineActif = domaine ? Number(domaine.dataset.domaine) : -1;
+  };
+  document.addEventListener('pointerover', surDomaine, { passive: true });
+  document.addEventListener('focusin', surDomaine);
+  const eclats = FRAGMENTS.map(() => 0);
+  const animerAsteroide = (dt: number) => {
+    if (!chute.lancee) return;
+    const roche = objet('asteroide');
+    if (!roche) return;
+    cheminChute.getPoint(chute.t, roche.position);
+    // Posée, la roche respire comme les pierres de l'ouverture ; sa culbute ralentit jusqu'à une rotation lente.
+    if (chute.posee) roche.position.y += Math.sin(temps.value * 0.5) * 0.8;
+    const vitesse = 0.08 + (1 - chute.t) * 1.6;
+    roche.rotation.y += dt * vitesse;
+    roche.rotation.x += dt * vitesse * 0.35;
+    materiaux.asteroide.trainee.uniforms.uTete!.value = chute.t;
+    FRAGMENTS.forEach((fragment, i) => {
+      const maillage = objet(`fragment-${i}`);
+      if (!maillage) return;
+      maillage.visible = chute.eclosion > 0;
+      if (!maillage.visible) return;
+      const angle = fragment.phase + temps.value * fragment.vitesse;
+      const distance = fragment.distance * chute.eclosion;
+      maillage.position.set(
+        roche.position.x + Math.cos(angle) * distance,
+        roche.position.y + Math.sin(angle) * distance * Math.sin(fragment.inclinaison),
+        roche.position.z + Math.sin(angle) * distance * Math.cos(fragment.inclinaison),
+      );
+      maillage.rotation.y += dt * 0.3;
+      const eclat = eclats[i]! + ((domaineActif === i ? 1 : 0) - eclats[i]!) * (1 - Math.exp(-dt * 8));
+      eclats[i] = eclat;
+      maillage.scale.setScalar(chute.eclosion * (1 + eclat * 0.3));
+      materiaux.asteroide.fragments[i]!.emissiveIntensity = eclat * 0.9;
+    });
+  };
+  // Point du bord de la roche tourné vers le texte (en dessous d'elle sur téléphone), projeté dans la
+  // fenêtre : le trait du cartouche en part une fois la roche posée.
+  const bordRoche = new Vector3();
+  const lateral = new Vector3();
+  const ancreAsteroide = (bas: boolean): Point | null => {
+    const roche = objet('asteroide');
+    if (!roche || !chute.posee) return null;
+    bordRoche.copy(roche.position);
+    if (bas) bordRoche.y -= ASTEROIDE.rayon * 1.75;
+    else {
+      lateral.subVectors(cible, camera.position).cross(haut).normalize();
+      bordRoche.addScaledVector(lateral, -ASTEROIDE.rayon * 1.5);
+      bordRoche.y += ASTEROIDE.rayon * 0.35;
+    }
+    bordRoche.project(camera);
+    if (bordRoche.z > 1) return null;
+    return {
+      x: ((bordRoche.x + 1) / 2) * document.documentElement.clientWidth,
+      y: ((1 - bordRoche.y) / 2) * innerHeight,
+    };
+  };
+
   // Raccord : à chaque changement de page, la caméra part de là où elle est et rejoint son nouveau point
   // de vue d'un seul mouvement amorti, sans rebond. La toute première entrée part du ciel.
   const RACCORD = 2.6;
@@ -438,6 +575,8 @@ export async function monterMonde(
       if (Math.abs(position - proche) < 0.5 && proche >= 1 && proche <= textures.ecrans.length) {
         reveler(proche - 1);
       }
+      // La roche ne tombe que quand la caméra est presque posée : la chute est vue entière.
+      if (proche === INDEX_COMPETENCES && Math.abs(position - proche) < 0.2) tomber();
       // Le cartouche attend que la caméra se pose : il se lève dans le dernier instant de l'arrivée.
       const posee = Math.abs(position - proche) < 0.15 ? proche : -1;
       cartouches?.activer(posee);
@@ -445,11 +584,17 @@ export async function monterMonde(
       const station = (focus !== -1 ? focus : posee) - 1;
       const bas = innerWidth < 768;
       const section = sections()[station + 1];
-      // Le trait ne part du cadre qu'une fois le cadre entièrement tracé.
+      // Le trait ne part du cadre qu'une fois le cadre entièrement tracé ; de la roche, qu'une fois posée.
+      const ancreStation =
+        station >= 0 && station < textures.ecrans.length
+          ? tours[station]!.progres >= 1
+            ? ancre(station, bas, ILES[station]!.cote === -1 ? 1 : -1)
+            : null
+          : station === INDEX_COMPETENCES - 1
+            ? ancreAsteroide(bas)
+            : null;
       cartouches?.relier(
-        station >= 0 && station < textures.ecrans.length && tours[station]!.progres >= 1
-          ? ancre(station, bas, ILES[station]!.cote === -1 ? 1 : -1)
-          : null,
+        ancreStation,
         bas ? 'bas' : section?.dataset.panneau === 'gauche' ? 'gauche' : 'droite',
       );
     } else if ('pose' in page && page.ecran !== undefined) {
@@ -460,6 +605,11 @@ export async function monterMonde(
         tours[page.ecran]!.progres >= 1 ? ancre(page.ecran, bas, -1) : null,
         bas ? 'bas' : 'gauche',
       );
+    } else if ('pose' in page && page.asteroide) {
+      // Compétences : la roche tombe quand la caméra est presque posée, puis le trait rejoint le texte.
+      if (raccord.ecoule >= raccord.duree * 0.65) tomber();
+      const bas = innerWidth < 768;
+      cartouches?.relier(ancreAsteroide(bas), bas ? 'bas' : 'gauche');
     }
     survolLisse.forEach((valeur, k) => {
       const voulu = survol === k ? 1 : 0;
@@ -469,6 +619,7 @@ export async function monterMonde(
       groupe(k)?.scale.setScalar(1 + suivant * 0.03);
     });
 
+    animerAsteroide(dt);
     advance(maintenant);
     if (premiere) {
       premiere = false;
@@ -524,14 +675,26 @@ export async function monterMonde(
       gsap.ticker.remove(tick);
       removeEventListener('pointermove', surPointeur);
       removeEventListener('click', surClic);
+      document.removeEventListener('pointerover', surDomaine);
+      document.removeEventListener('focusin', surDomaine);
       document.documentElement.style.cursor = '';
       redimensionner.disconnect();
       removeEventListener('resize', surFenetre);
       cartouches?.detruire();
-      gsap.killTweensOf([...materiaux.ecrans.map((materiau) => materiau.uniforms.uRevele), ...tours]);
+      gsap.killTweensOf([
+        ...materiaux.ecrans.map((materiau) => materiau.uniforms.uRevele),
+        ...tours,
+        chute,
+        materiaux.asteroide.roche,
+        materiaux.asteroide.trainee.uniforms.uOpacite,
+        materiaux.asteroide.trainee.uniforms.uLongueur,
+      ]);
       root.unmount();
       cartes.forEach((carte) => carte.dispose());
-      const { ecrans, cadres, corps, trace, ...shaders } = materiaux;
+      const { ecrans, cadres, corps, trace, asteroide, ...shaders } = materiaux;
+      asteroide.roche.dispose();
+      asteroide.trainee.dispose();
+      asteroide.fragments.forEach((materiau) => materiau.dispose());
       Object.values(shaders).forEach((materiau) => materiau.dispose());
       ecrans.forEach((materiau) => materiau.dispose());
       cadres.tubes.forEach((tube) => tube.dispose());

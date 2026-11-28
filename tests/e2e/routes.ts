@@ -13,6 +13,7 @@ export const ROUTES = [
   '/visite',
   '/projets',
   ...SLUGS.map((slug) => `/projets/${slug}`),
+  '/competences',
   '/parcours',
   '/resume-recruteur',
   '/contact',

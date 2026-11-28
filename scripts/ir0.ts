@@ -22,6 +22,7 @@ const ROUTES = [
   '/projets/ziris',
   '/projets/shopitech',
   '/projets/artvibe-cameroun',
+  '/competences',
   '/parcours',
   '/resume-recruteur',
   '/contact',

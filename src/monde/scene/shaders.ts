@@ -321,3 +321,43 @@ export const ECRAN = {
     }
   `,
 };
+
+// Traînée de l'astéroïde : la lumière de son entrée, or au contact de la roche, rose de la trace puis
+// violet vif en s'éloignant, dessinée sur un tube qui suit son chemin. Le shader n'allume que la portion
+// du tube juste derrière la roche ; les bords du tube s'effacent d'autant plus que l'on s'éloigne de la
+// tête, si bien que la traînée s'effile. Une fois la roche posée, elle se résorbe et s'éteint. Couleurs
+// saturées en fusion normale : une lumière additive disparaîtrait devant le soleil levant.
+export const TRAINEE = {
+  vertex: /* glsl */ `
+    varying vec2 vUv;
+    varying vec3 vNormale;
+    varying vec3 vVue;
+    void main() {
+      vUv = uv;
+      vNormale = normalize(normalMatrix * normal);
+      vec4 vue = modelViewMatrix * vec4(position, 1.0);
+      vVue = -vue.xyz;
+      gl_Position = projectionMatrix * vue;
+    }
+  `,
+  fragment: /* glsl */ `
+    uniform float uTete;
+    uniform float uLongueur;
+    uniform float uOpacite;
+    varying vec2 vUv;
+    varying vec3 vNormale;
+    varying vec3 vVue;
+    void main() {
+      float derriere = uTete - vUv.x;
+      if (derriere < 0.0 || derriere > uLongueur) discard;
+      float k = derriere / uLongueur;
+      float corps = pow(1.0 - k, 1.3);
+      vec3 couleur = mix(vec3(1.0, 0.8, 0.4), vec3(1.0, 0.42, 0.65), smoothstep(0.0, 0.14, k));
+      couleur = mix(couleur, vec3(0.49, 0.07, 0.88), smoothstep(0.14, 0.75, k));
+      // Les bords du tube s'effacent, plus franchement vers la queue, sans jamais éteindre le cœur.
+      float face = abs(dot(normalize(vNormale), normalize(vVue)));
+      float alpha = corps * (0.55 + 0.45 * pow(face, 1.0 + k * 3.0)) * uOpacite;
+      gl_FragColor = vec4(couleur, alpha);
+    }
+  `,
+};

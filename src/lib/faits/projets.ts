@@ -8,6 +8,7 @@ import fastShippingLogistics from '../../../content/facts/fast-shipping-logistic
 import mboamarkets from '../../../content/facts/mboamarkets.facts.json';
 import shopitech from '../../../content/facts/shopitech.facts.json';
 import ziris from '../../../content/facts/ziris.facts.json';
+import { type Plateforme, PLATEFORMES_CONNUES, type Slug, SLUGS } from './catalogue';
 import {
   faitFacultatif,
   faitPublic,
@@ -18,16 +19,8 @@ import {
   urlHttps,
 } from './enveloppe';
 
-// Ordre du storyboard DR-1. Les six projets ont le même poids : aucun n'est mis en avant.
-export const SLUGS = [
-  'fast-shipping-logistics',
-  'batobaye-market',
-  'mboamarkets',
-  'ziris',
-  'shopitech',
-  'artvibe-cameroun',
-] as const;
-export type Slug = (typeof SLUGS)[number];
+// Ordre du storyboard DR-1 (catalogue.ts). Les six projets ont le même poids : aucun n'est mis en avant.
+export { SLUGS, type Plateforme, type Slug };
 
 const fichiers: Record<Slug, unknown> = {
   'fast-shipping-logistics': fastShippingLogistics,
@@ -38,8 +31,7 @@ const fichiers: Record<Slug, unknown> = {
   'artvibe-cameroun': artvibeCameroun,
 };
 
-const plateforme = z.enum(['web', 'web-admin', 'pwa', 'android', 'ios']);
-export type Plateforme = z.infer<typeof plateforme>;
+const plateforme = z.enum(PLATEFORMES_CONNUES);
 
 // Sous-ensemble du schéma G1 (docs/architecture/schemas/project-facts.schema.json) consommé
 // par les pages. Les droits, médias et faits confidentiels ne sont pas lus : ils restent au serveur.

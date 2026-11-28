@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 import { BoutonImprimer } from '@/components/BoutonImprimer';
 import { LienExterne } from '@/components/LienExterne';
+import { lireCompetences } from '@/lib/competences';
 import { formaterJour, formaterPeriode } from '@/lib/dates';
 import { lireProfil } from '@/lib/faits/profil';
 import { lireProjets } from '@/lib/faits/projets';
@@ -16,12 +17,13 @@ export const metadata: Metadata = {
   alternates: { canonical: '/resume-recruteur' },
 };
 
-// Résumé recruteur (DR-1, vue A11) : identité, disponibilité, six projets, parcours, contact.
-// Les quatre domaines prouvés attendent leur fait validé ; le lien du CV, son PDF (DR1-R05).
+// Résumé recruteur (DR-1, vue A11) : identité, disponibilité, quatre domaines prouvés, six projets, contact.
+// Les domaines sont dérivés des faits validés (src/lib/competences) ; le lien du CV attend son PDF (DR1-R05).
 export default function ResumeRecruteur() {
   const profil = lireProfil();
   const { posteActuel } = profil;
   const projets = lireProjets();
+  const domaines = lireCompetences();
   const github = profil.github.replace(/^https:\/\//, '');
 
   return (
@@ -59,6 +61,20 @@ export default function ResumeRecruteur() {
                 </LienExterne>
               </li>
             </ul>
+          </section>
+
+          <section className={`${page.rubrique} ${styles.projets}`}>
+            <h2>Quatre domaines prouvés</h2>
+            <dl className={styles.domaines}>
+              {domaines.map((domaine) => (
+                <div key={domaine.id}>
+                  <dt className={page.fort}>
+                    <Link href={`/competences#${domaine.id}`}>{domaine.nom}</Link>
+                  </dt>
+                  <dd>{domaine.competences.map((competence) => competence.nom).join(' · ')}</dd>
+                </div>
+              ))}
+            </dl>
           </section>
 
           <section className={`${page.rubrique} ${styles.projets}`}>

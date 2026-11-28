@@ -1,0 +1,104 @@
+/* En-tête cartouche, comme une étude de cas : à gauche sur grand écran, l'astéroïde tenant la droite du
+   cadre ; en bas sur téléphone, sous la roche. */
+.entete {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.entete p {
+  margin: 0;
+}
+
+.lead {
+  max-width: 34ch;
+}
+
+:global(html[data-monde]) .entete {
+  align-content: end;
+  min-height: 64svh;
+}
+
+@media (min-width: 768px) {
+  .entete {
+    max-width: min(40rem, 46vw);
+  }
+
+  :global(html[data-monde]) .entete {
+    align-content: center;
+    min-height: 72svh;
+  }
+}
+
+/* Quatre domaines en deux colonnes ; dans chacun, une liste à filets : la compétence, puis ses preuves. */
+.domaines {
+  display: grid;
+  gap: var(--space-12) var(--grid-desktop-gutter);
+  margin-block-start: var(--space-12);
+}
+
+@media (min-width: 768px) {
+  .domaines {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block-start: var(--space-16);
+  }
+}
+
+.domaine {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+}
+
+.domaine h2 {
+  margin: 0;
+  font-size: var(--font-size-project-mobile);
+  font-weight: var(--font-weight-interface-strong);
+  line-height: var(--font-line-height-project);
+  letter-spacing: -0.01em;
+  transition: color 200ms var(--motion-easing-interface);
+}
+
+@media (min-width: 768px) {
+  .domaine h2 {
+    font-size: var(--font-size-project);
+  }
+}
+
+/* Le domaine survolé ou atteint au clavier prend le rose de la trace, comme son fragment dans le monde. */
+.domaine:hover h2,
+.domaine:focus-within h2 {
+  color: var(--color-solar-trace);
+}
+
+.liste {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  border-block-start: 1px solid rgb(255 255 255 / 0.16);
+  list-style: none;
+}
+
+.competence {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-3);
+  border-block-end: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.preuves {
+  color: var(--color-text-on-dark-muted);
+  font-size: var(--font-size-proof);
+  line-height: var(--font-line-height-proof);
+}
+
+.preuves a {
+  color: inherit;
+}
+
+@media (min-width: 1280px) {
+  .competence {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: baseline;
+  }
+}

@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 import { rangSurSix } from '@/lib/libelles';
 
@@ -19,6 +19,15 @@ export function Repere({ rang, total = 6 }: { rang: number; total?: number }) {
           <span key={k} data-allume={k + 1 === rang ? '' : undefined} />
         ))}
       </span>
+    </p>
+  );
+}
+
+// Repère en texte libre, pour un cartouche qui n'est pas l'une des six îles (les compétences).
+export function RepereTexte({ children }: { children: ReactNode }) {
+  return (
+    <p className={styles.repere} data-apparait data-repere>
+      <span>{children}</span>
     </p>
   );
 }

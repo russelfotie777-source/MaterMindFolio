@@ -12,7 +12,8 @@ import { join } from 'node:path';
 import { brotliCompressSync, constants } from 'node:zlib';
 
 const HASH_FILE = '.next-csp/script-hashes.json';
-const INLINE_SCRIPT = /<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;
+// Les blocs de données (JSON-LD) ne sont jamais exécutés : la politique ne les concerne pas.
+const INLINE_SCRIPT = /<script\b(?![^>]*\bsrc=)(?![^>]*\bapplication\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g;
 // Noms de classes conservés par la minification ; contrat, section 3.1, point 12.
 const SERVER_ONLY_MARKERS = ['ZodError', '$ZodType', 'micromark'];
 

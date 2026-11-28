@@ -7,6 +7,8 @@ import '@/styles/global.css';
 
 import { Entete } from '@/components/Entete';
 import { PiedDePage } from '@/components/PiedDePage';
+import { lireCompetences } from '@/lib/competences';
+import { lireProfil } from '@/lib/faits/profil';
 import { lireProjets } from '@/lib/faits/projets';
 import { type IdDerive, lireDerive, lireMediaProjet } from '@/lib/media';
 import { POLICE_DM_SANS } from '@/lib/police';
@@ -31,6 +33,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr">
       <body>
+        {/* Données structurées Person (plan validé, section 7.12) : un bloc de données, jamais exécuté, donc
+            hors de la politique script-src ; « < » est échappé pour qu'aucun texte ne ferme la balise. */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personne()).replaceAll('<', '\\u003c') }}
+        />
         <UniversSite textures={texturesUnivers()} />
         <Entete />
         <main id="contenu" tabIndex={-1}>
@@ -64,5 +72,22 @@ function texturesUnivers(): TexturesUnivers {
     }),
     liens: projets.map((projet) => `/projets/${projet.slug}`),
     slugs: projets.map((projet) => projet.slug),
+  };
+}
+
+// Fiche Person de schema.org, tirée des faits validés par Russel et des compétences prouvées.
+function personne() {
+  const profil = lireProfil();
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: profil.nomPublic,
+    jobTitle: profil.intitule,
+    url: SITE_URL.href,
+    email: `mailto:${profil.email}`,
+    sameAs: [profil.github],
+    address: { '@type': 'PostalAddress', addressLocality: profil.base.ville, addressCountry: 'CM' },
+    worksFor: { '@type': 'Organization', name: profil.posteActuel.organisation },
+    knowsAbout: lireCompetences().flatMap((domaine) => domaine.competences.map((c) => c.nom)),
   };
 }

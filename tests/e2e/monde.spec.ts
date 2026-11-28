@@ -41,7 +41,48 @@ test('chaque île a son panneau : rôle, preuve et étude de cas', async ({ page
   const premier = page.getByRole('region', { name: 'Fast Shipping logistique' });
   await expect(premier.getByRole('link', { name: /^Étude de cas/ })).toBeInViewport();
   await expect(premier.getByText(/^Preuve : /)).toBeVisible();
-  await expect(page.locator('section[data-monde-section]')).toHaveCount(8);
+  await expect(page.locator('section[data-monde-section]')).toHaveCount(9);
+});
+
+test('l’astéroïde des compétences tombe à l’arrivée de la caméra, puis le trait rejoint le texte', async ({
+  page,
+}) => {
+  // Chute de 3 s, puis traînée résorbée et fragments détachés, sous WebGL logiciel.
+  test.setTimeout(120_000);
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-monde', 'actif', { timeout: 30_000 });
+  const region = page.getByRole('region', { name: 'Compétences' });
+  await expect(region.locator('[data-domaine]')).toHaveCount(4);
+  // Palier de lecture de la station : le cartouche attend la caméra.
+  await region.evaluate((section) => scrollTo(0, section.getBoundingClientRect().top + scrollY + 8));
+  const cartouche = region.locator('[data-cartouche]');
+  await expect(cartouche).toHaveCSS('opacity', '1', { timeout: 30_000 });
+  await expect(region.getByRole('heading', { level: 2, name: 'Compétences' })).toBeVisible();
+  await expect(region.getByRole('link', { name: 'Toutes les compétences' })).toBeInViewport();
+  const trait = page.locator('body > div[aria-hidden="true"] svg');
+  await expect(trait).toHaveCSS('opacity', '1', { timeout: 40_000 });
+  await expect(trait.locator('polyline')).toHaveAttribute('points', /\d/);
+  expect(await violationsCsp(page)).toEqual([]);
+});
+
+test('la page des compétences s’ouvre face à l’astéroïde, chaque compétence reliée à ses preuves', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto('/competences');
+  const racine = page.locator('html');
+  await expect(racine).toHaveAttribute('data-monde', 'actif', { timeout: 30_000 });
+  await expect(racine).toHaveAttribute('data-page-monde', 'etude');
+  await expect(page.getByRole('heading', { level: 1, name: 'Compétences' })).toBeVisible();
+  // Chaque compétence cite au moins un projet validé.
+  const competences = page.locator('main li');
+  expect(await competences.count()).toBeGreaterThanOrEqual(20);
+  for (const element of await competences.all()) {
+    expect(await element.getByRole('link').count()).toBeGreaterThanOrEqual(1);
+  }
+  const trait = page.locator('body > div[aria-hidden="true"] svg');
+  await expect(trait).toHaveCSS('opacity', '1', { timeout: 40_000 });
+  expect(await violationsCsp(page)).toEqual([]);
 });
 
 test('le cartouche se lève à l’arrivée devant l’île, relié à l’écran par le trait', async ({ page }) => {
