@@ -7,6 +7,7 @@ import { lireCompetences } from '@/lib/competences';
 import { formaterJour, formaterPeriode } from '@/lib/dates';
 import { lireProfil } from '@/lib/faits/profil';
 import { lireProjets } from '@/lib/faits/projets';
+import { EnTeteStudio, Feuille } from '@/components/EnTeteStudio';
 import page from '@/styles/page.module.css';
 
 import styles from './resume.module.css';
@@ -27,76 +28,79 @@ export default function ResumeRecruteur() {
   const github = profil.github.replace(/^https:\/\//, '');
 
   return (
-    <div className={page.cadre}>
-      <article className={`${page.plaque} ${styles.resume}`}>
-        <p className={page.etiquette}>Résumé recruteur</p>
-        <h1 className={page.titrePage}>{profil.nomPublic}</h1>
-        <p className={`${page.lead} ${page.fort}`}>
-          {profil.intitule} · {profil.base.ville}, {profil.base.pays}
+    <>
+      <EnTeteStudio titre="Résumé">
+        <p>
+          {profil.nomPublic}, {profil.intitule} à {profil.base.ville}, {profil.base.pays}.
         </p>
-        <p className={page.attenue}>{profil.disponibilite}</p>
+        <p>{profil.disponibilite}.</p>
+      </EnTeteStudio>
+      <Feuille>
+        <div className={page.cadre}>
+          <article className={`${page.plaque} ${styles.resume}`}>
+            <div className={page.grille}>
+              <section className={page.rubrique}>
+                <h2>Poste actuel</h2>
+                <p className={page.fort}>
+                  {posteActuel.intitule} chez {posteActuel.organisation}
+                </p>
+                <p>
+                  Depuis le {formaterJour(posteActuel.depuis)} · {posteActuel.dominante}
+                </p>
+              </section>
 
-        <div className={page.grille}>
-          <section className={page.rubrique}>
-            <h2>Poste actuel</h2>
-            <p className={page.fort}>
-              {posteActuel.intitule} chez {posteActuel.organisation}
+              <section className={page.rubrique}>
+                <h2>Contact</h2>
+                <ul role="list" className={page.liste}>
+                  <li>
+                    <a className={page.fort} href={`mailto:${profil.email}`}>
+                      {profil.email}
+                    </a>
+                  </li>
+                  <li>
+                    <LienExterne className={page.fort} href={profil.github}>
+                      {github}
+                    </LienExterne>
+                  </li>
+                </ul>
+              </section>
+
+              <section className={`${page.rubrique} ${styles.projets}`}>
+                <h2>Quatre domaines prouvés</h2>
+                <dl className={styles.domaines}>
+                  {domaines.map((domaine) => (
+                    <div key={domaine.id}>
+                      <dt className={page.fort}>
+                        <Link href={`/competences#${domaine.id}`}>{domaine.nom}</Link>
+                      </dt>
+                      <dd>{domaine.competences.map((competence) => competence.nom).join(' · ')}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+
+              <section className={`${page.rubrique} ${styles.projets}`}>
+                <h2>Six produits</h2>
+                <ol role="list" className={styles.produits}>
+                  {projets.map((projet) => (
+                    <li key={projet.slug}>
+                      <Link className={page.fort} href={`/projets/${projet.slug}`}>
+                        {projet.nom}
+                      </Link>
+                      <span>{projet.role}</span>
+                      <span className={page.attenue}>{formaterPeriode(projet.periode)}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            </div>
+
+            <p className={`${page.actions} ${styles.impression}`}>
+              <BoutonImprimer />
             </p>
-            <p>
-              Depuis le {formaterJour(posteActuel.depuis)} · {posteActuel.dominante}
-            </p>
-          </section>
-
-          <section className={page.rubrique}>
-            <h2>Contact</h2>
-            <ul role="list" className={page.liste}>
-              <li>
-                <a className={page.fort} href={`mailto:${profil.email}`}>
-                  {profil.email}
-                </a>
-              </li>
-              <li>
-                <LienExterne className={page.fort} href={profil.github}>
-                  {github}
-                </LienExterne>
-              </li>
-            </ul>
-          </section>
-
-          <section className={`${page.rubrique} ${styles.projets}`}>
-            <h2>Quatre domaines prouvés</h2>
-            <dl className={styles.domaines}>
-              {domaines.map((domaine) => (
-                <div key={domaine.id}>
-                  <dt className={page.fort}>
-                    <Link href={`/competences#${domaine.id}`}>{domaine.nom}</Link>
-                  </dt>
-                  <dd>{domaine.competences.map((competence) => competence.nom).join(' · ')}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
-          <section className={`${page.rubrique} ${styles.projets}`}>
-            <h2>Six produits</h2>
-            <ol role="list" className={styles.produits}>
-              {projets.map((projet) => (
-                <li key={projet.slug}>
-                  <Link className={page.fort} href={`/projets/${projet.slug}`}>
-                    {projet.nom}
-                  </Link>
-                  <span>{projet.role}</span>
-                  <span className={page.attenue}>{formaterPeriode(projet.periode)}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
+          </article>
         </div>
-
-        <p className={`${page.actions} ${styles.impression}`}>
-          <BoutonImprimer />
-        </p>
-      </article>
-    </div>
+      </Feuille>
+    </>
   );
 }

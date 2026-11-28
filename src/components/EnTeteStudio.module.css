@@ -1,0 +1,70 @@
+/* En-tête des pages intérieures au studio pétrole (décision de Russel du 28 novembre 2026 : « continue sur
+   les autres »). Le titre de la page en affiche lilas, une phrase dessous ; le contenu suit sur une feuille
+   d'encre qui glisse sur le studio, puis sur le monde. */
+.bande {
+  display: grid;
+  align-content: end;
+  min-height: 52svh;
+  padding: calc(var(--space-24) + var(--space-8)) 0 calc(var(--space-12) + var(--space-10));
+}
+
+.interieur {
+  display: grid;
+  gap: var(--space-4);
+  width: min(100% - 2 * var(--grid-mobile-reference-margin), var(--size-content-desktop));
+  margin-inline: auto;
+}
+
+.titre {
+  max-width: 12em;
+  color: var(--color-violet-lilac);
+  font-family: var(--font-family-display);
+  font-size: clamp(3.5rem, 12vw, 10rem);
+  font-weight: 900;
+  line-height: 0.82;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.chapeau {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 60ch;
+  color: var(--color-text-on-dark);
+  font-size: var(--font-size-lead-mobile);
+  line-height: var(--font-line-height-lead);
+}
+
+.chapeau p {
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .interieur {
+    width: min(100% - 2 * var(--grid-tablet-margin), var(--size-content-desktop));
+  }
+
+  .chapeau {
+    font-size: var(--font-size-lead);
+  }
+}
+
+@media (min-width: 1280px) {
+  .interieur {
+    width: min(100% - 2 * var(--grid-desktop-margin), var(--size-content-desktop));
+  }
+}
+
+@media print {
+  .bande {
+    min-height: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .titre,
+  .chapeau {
+    color: var(--color-text-on-light);
+  }
+}

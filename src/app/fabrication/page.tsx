@@ -9,6 +9,7 @@ import { formaterJour } from '@/lib/dates';
 import { lireReferencesMusicales } from '@/lib/faits/musique';
 import { lireProjets } from '@/lib/faits/projets';
 import { lireDerives } from '@/lib/media';
+import { EnTeteStudio, Feuille } from '@/components/EnTeteStudio';
 import page from '@/styles/page.module.css';
 
 import styles from './fabrication.module.css';
@@ -34,92 +35,110 @@ export default function Fabrication() {
   });
 
   return (
-    <div className={page.cadre}>
-      <p className={page.etiquette}>Colophon</p>
-      <h1 className={page.titrePage}>Sources &amp; fabrication</h1>
-      {copieSite.fabrication && <Copie arbre={copieSite.fabrication} className={page.lead} />}
-
-      <section className={`${page.rubrique} ${styles.bloc}`}>
-        <h2>Images</h2>
-        <ul role="list" className={`${page.liste} ${styles.images}`}>
-          {images.map((image) => (
-            <li key={image.id}>
-              <p className={page.fort}>
-                {image.registre}
-                {image.genere && <span className={styles.genere}>Image générée</span>}
-              </p>
-              <p>{image.credit}</p>
-              <p className={page.attenue}>
-                Cadre de {image.largeur} × {image.hauteur} px · {image.total} fichiers AVIF et WebP de{' '}
-                {ko(image.min)} à {ko(image.max)}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {morceaux.length > 0 && (
-        <section className={`${page.rubrique} ${styles.bloc}`}>
-          <h2>Morceaux de référence</h2>
-          <p className={page.attenue}>
-            Ils ont inspiré la direction sonore ; ils ne sont ni utilisés ni imités sur le site.
-          </p>
-          <ul role="list" className={`${page.liste} ${styles.morceaux}`}>
-            {morceaux.map((morceau) => (
-              <li key={morceau.id}>
-                <p className={page.fort}>{morceau.titre}</p>
-                <p className={page.attenue}>
-                  {morceau.compositeur} · {morceau.oeuvre} ({morceau.annee})
-                </p>
-                {morceau.publication.genre === 'youtube' ? (
-                  <LecteurReference titre={morceau.titre} videoId={morceau.publication.videoId} />
-                ) : (
-                  <p>
-                    <LienExterne href={morceau.publication.url}>{morceau.publication.libelle}</LienExterne>
+    <>
+      <EnTeteStudio titre="Sources & fabrication">
+        {copieSite.fabrication ? (
+          <Copie arbre={copieSite.fabrication} />
+        ) : (
+          <p>D’où viennent les images, la typographie, la musique et les faits de ce site.</p>
+        )}
+      </EnTeteStudio>
+      <Feuille>
+        <div className={page.cadre}>
+          <section className={`${page.rubrique} ${styles.bloc}`}>
+            <h2>Images</h2>
+            <ul role="list" className={`${page.liste} ${styles.images}`}>
+              {images.map((image) => (
+                <li key={image.id}>
+                  <p className={page.fort}>
+                    {image.registre}
+                    {image.genere && <span className={styles.genere}>Image générée</span>}
                   </p>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+                  <p>{image.credit}</p>
+                  <p className={page.attenue}>
+                    Cadre de {image.largeur} × {image.hauteur} px · {image.total} fichiers AVIF et WebP de{' '}
+                    {ko(image.min)} à {ko(image.max)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-      <section className={`${page.rubrique} ${styles.bloc}`}>
-        <h2>Typographie</h2>
-        <p>
-          DM Sans, par The DM Sans Project Authors, sous{' '}
-          <a href="/fonts/OFL-DM-Sans.txt">licence SIL Open Font License 1.1</a>.
-        </p>
-        <p className={page.attenue}>
-          Fichier officiel de Google Fonts réduit au jeu latin du français et aux graisses 400 à 600, sans
-          modification des glyphes : 33 Ko en WOFF2.
-        </p>
-      </section>
-
-      <section className={`${page.rubrique} ${styles.bloc}`}>
-        <h2>Sources des faits</h2>
-        <div className={styles.registre}>
-          {projets.map((projet) => (
-            <section key={projet.slug} className={page.rubrique}>
-              <h3 className={page.fort}>
-                <Link href={`/projets/${projet.slug}`}>{projet.nom}</Link>
-              </h3>
-              <ul role="list" className={page.liste}>
-                {projet.sources.map((source) => (
-                  <li key={source.libelle}>
-                    {source.url ? (
-                      <LienExterne href={source.url}>{source.libelle}</LienExterne>
+          {morceaux.length > 0 && (
+            <section className={`${page.rubrique} ${styles.bloc}`}>
+              <h2>Morceaux de référence</h2>
+              <p className={page.attenue}>
+                Ils ont inspiré la direction sonore ; ils ne sont ni utilisés ni imités sur le site.
+              </p>
+              <ul role="list" className={`${page.liste} ${styles.morceaux}`}>
+                {morceaux.map((morceau) => (
+                  <li key={morceau.id}>
+                    <p className={page.fort}>{morceau.titre}</p>
+                    <p className={page.attenue}>
+                      {morceau.compositeur} · {morceau.oeuvre} ({morceau.annee})
+                    </p>
+                    {morceau.publication.genre === 'youtube' ? (
+                      <LecteurReference titre={morceau.titre} videoId={morceau.publication.videoId} />
                     ) : (
-                      source.libelle
+                      <p>
+                        <LienExterne href={morceau.publication.url}>
+                          {morceau.publication.libelle}
+                        </LienExterne>
+                      </p>
                     )}
-                    <span className={page.attenue}> · vérifiée le {formaterJour(source.verifieeLe)}</span>
                   </li>
                 ))}
               </ul>
             </section>
-          ))}
+          )}
+
+          <section className={`${page.rubrique} ${styles.bloc}`}>
+            <h2>Typographie</h2>
+            <p>
+              DM Sans, par The DM Sans Project Authors, sous{' '}
+              <a href="/fonts/OFL-DM-Sans.txt">licence SIL Open Font License 1.1</a>.
+            </p>
+            <p className={page.attenue}>
+              Fichier officiel de Google Fonts réduit au jeu latin du français et aux graisses 400 à 600, sans
+              modification des glyphes : 33 Ko en WOFF2.
+            </p>
+            <p>
+              Mots en affiche : Affiche 237, dérivé de Hubot Sans, par The Hubot Sans Project Authors
+              (GitHub), sous <a href="/fonts/OFL-Hubot-Sans.txt">licence SIL Open Font License 1.1</a>.
+            </p>
+            <p className={page.attenue}>
+              Figé en largeur 75 et graisse 900, réduit au jeu latin du français, sans modification des
+              glyphes : 17 Ko en WOFF2. Renommé, car la licence réserve le nom « Hubot » aux fichiers
+              d’origine.
+            </p>
+          </section>
+
+          <section className={`${page.rubrique} ${styles.bloc}`}>
+            <h2>Sources des faits</h2>
+            <div className={styles.registre}>
+              {projets.map((projet) => (
+                <section key={projet.slug} className={page.rubrique}>
+                  <h3 className={page.fort}>
+                    <Link href={`/projets/${projet.slug}`}>{projet.nom}</Link>
+                  </h3>
+                  <ul role="list" className={page.liste}>
+                    {projet.sources.map((source) => (
+                      <li key={source.libelle}>
+                        {source.url ? (
+                          <LienExterne href={source.url}>{source.libelle}</LienExterne>
+                        ) : (
+                          source.libelle
+                        )}
+                        <span className={page.attenue}> · vérifiée le {formaterJour(source.verifieeLe)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          </section>
         </div>
-      </section>
-    </div>
+      </Feuille>
+    </>
   );
 }

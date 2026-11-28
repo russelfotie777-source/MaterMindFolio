@@ -6,6 +6,7 @@ import { lireCopieSite } from '@/lib/copie/site';
 import { formaterJour, formaterMois, formaterPeriode } from '@/lib/dates';
 import { lireProfil } from '@/lib/faits/profil';
 import { lireProjets } from '@/lib/faits/projets';
+import { EnTeteStudio, Feuille } from '@/components/EnTeteStudio';
 import page from '@/styles/page.module.css';
 
 import styles from './parcours.module.css';
@@ -23,32 +24,35 @@ export default function Parcours() {
   const projets = [...lireProjets()].sort((a, b) => a.periode.debut.localeCompare(b.periode.debut));
 
   return (
-    <div className={page.cadre}>
-      <p className={page.etiquette}>Parcours · dates validées</p>
-      <h1 className={page.titrePage}>Parcours</h1>
-      {copieSite.parcours && <Copie arbre={copieSite.parcours} className={page.lead} />}
-      <p className={page.lead}>
-        {posteActuel.intitule} chez {posteActuel.organisation}, à {posteActuel.ville}, depuis le{' '}
-        {formaterJour(posteActuel.depuis)}.
-      </p>
-
-      <ol role="list" className={styles.chronologie}>
-        {projets.map((projet) => (
-          <li key={projet.slug} className={styles.etape}>
-            <p className={page.etiquette}>
-              <time dateTime={projet.periode.debut}>{formaterMois(projet.periode.debut)}</time>
-              {projet.periode.approximative && ' environ'}
-            </p>
-            <h2 className={styles.nom}>
-              <Link href={`/projets/${projet.slug}`}>{projet.nom}</Link>
-            </h2>
-            <p>{projet.role}</p>
-            <p className={page.attenue}>
-              {projet.organisation.nom} · {formaterPeriode(projet.periode)}
-            </p>
-          </li>
-        ))}
-      </ol>
-    </div>
+    <>
+      <EnTeteStudio titre="Parcours">
+        {copieSite.parcours && <Copie arbre={copieSite.parcours} />}
+        <p>
+          {posteActuel.intitule} chez {posteActuel.organisation}, à {posteActuel.ville}, depuis le{' '}
+          {formaterJour(posteActuel.depuis)}. Seules les dates validées apparaissent.
+        </p>
+      </EnTeteStudio>
+      <Feuille>
+        <div className={page.cadre}>
+          <ol role="list" className={styles.chronologie}>
+            {projets.map((projet) => (
+              <li key={projet.slug} className={styles.etape}>
+                <p className={page.etiquette}>
+                  <time dateTime={projet.periode.debut}>{formaterMois(projet.periode.debut)}</time>
+                  {projet.periode.approximative && ' environ'}
+                </p>
+                <h2 className={styles.nom}>
+                  <Link href={`/projets/${projet.slug}`}>{projet.nom}</Link>
+                </h2>
+                <p>{projet.role}</p>
+                <p className={page.attenue}>
+                  {projet.organisation.nom} · {formaterPeriode(projet.periode)}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </Feuille>
+    </>
   );
 }

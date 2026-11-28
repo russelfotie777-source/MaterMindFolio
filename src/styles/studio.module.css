@@ -1,0 +1,138 @@
+/* Studio pétrole (décisions de Russel du 27 novembre 2026) : le fond de ses photos prolongé en lumière de
+   studio, et les éléments qui vivent dessus. Partagé par l'accueil, le contact et l'en-tête des pages. */
+/* Studio pétrole : le fond des photos de Russel, prolongé en lumière de studio (couleurs relevées sur ses
+   bords et autour de la tête), avec un grain fin pour que le fond vive. */
+.studio {
+  --focus: var(--color-violet-lilac);
+
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(
+    70% 80% at 50% 38%,
+    var(--color-studio-light) 0%,
+    var(--color-studio-base) 45%,
+    var(--color-studio-deep) 100%
+  );
+  color: var(--color-text-on-dark);
+}
+
+.studio::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.studio :focus-visible {
+  outline-color: var(--focus);
+}
+
+.intitule {
+  color: var(--color-text-on-dark);
+  font-size: var(--font-size-interface);
+  font-weight: var(--font-weight-interface-strong);
+}
+
+/* Disponibilité : une pastille du vert vivant qui respire, le seul vert de l'interface. */
+.disponibilite {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--color-studio-mist);
+  font-size: var(--font-size-proof);
+}
+
+.pastille {
+  position: relative;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-nature-living);
+}
+
+.pastille::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--color-nature-living);
+  animation: respirer 2.4s var(--motion-easing-luminance) infinite;
+}
+
+@keyframes respirer {
+  from {
+    scale: 1;
+    opacity: 0.7;
+  }
+
+  to {
+    scale: 3.2;
+    opacity: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+}
+
+/* Bouton du studio : lilas plein, encre violette dessus (11,94:1). Réponse à l'appui, pas au relâchement. */
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-target-minimum);
+  padding-inline: var(--space-6);
+  border-radius: 999px;
+  background: var(--color-violet-lilac);
+  color: var(--color-text-on-light);
+  font-size: var(--font-size-interface);
+  font-weight: var(--font-weight-interface-strong);
+  text-decoration: none;
+  transition:
+    background-color 200ms ease,
+    scale 100ms var(--motion-easing-interface);
+}
+
+.bouton:hover {
+  background: var(--color-surface-paper);
+}
+
+.bouton:active {
+  scale: 0.97;
+}
+
+.lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-target-minimum);
+  color: var(--color-text-on-dark);
+  font-size: var(--font-size-interface);
+  font-weight: var(--font-weight-interface-strong);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* Feuille : le contenu qui suit glisse sur le studio, coins arrondis, encre de nuit qui s'efface ensuite
+   sur le monde (ou sur l'encre du fond de page sans monde). */
+.feuille {
+  position: relative;
+  z-index: 1;
+  margin-block-start: calc(-1 * var(--space-10));
+  border-radius: var(--space-10) var(--space-10) 0 0;
+  background: linear-gradient(180deg, var(--color-surface-depth), transparent 70svh);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pastille::after {
+    animation: none;
+  }
+}
