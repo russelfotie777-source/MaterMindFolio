@@ -1,70 +1,112 @@
 {
   "portrait-buste": {
-    "registre": "H237-POR-CUT-001",
-    "credit": "Photo fournie par Russel ; fond retiré avec Magnific, étalonnage colorimétrique Codex ; visage, main et corps inchangés.",
+    "registre": "H237-POR-CUT-002",
+    "credit": "Photo fournie par Russel ; fond retiré avec BiRefNet ; visage et corps inchangés.",
     "genere": false,
     "alt": null,
-    "largeur": 1859,
-    "hauteur": 1325,
+    "largeur": 1254,
+    "hauteur": 1144,
     "fichiers": {
       "avif": [
         {
           "largeur": 480,
-          "hauteur": 342,
-          "chemin": "/media/approved/portrait-buste-480-058c8162.avif",
-          "octets": 6924,
-          "sha256": "058c8162988643f4a416d7c885fc9253eec6b4094ccc3cd50c975e3b75ebe922"
+          "hauteur": 438,
+          "chemin": "/media/approved/portrait-buste-480-1f9d0731.avif",
+          "octets": 8909,
+          "sha256": "1f9d07319e6ea9b54f385986627180320c7dfc19ed85c76716f9f09f7d8fc6f6"
         },
         {
           "largeur": 768,
-          "hauteur": 547,
-          "chemin": "/media/approved/portrait-buste-768-c3e578b3.avif",
-          "octets": 12198,
-          "sha256": "c3e578b312a3ecc6da838ba50b3f0c009f455c6d8231219f3137dd43238610e1"
+          "hauteur": 701,
+          "chemin": "/media/approved/portrait-buste-768-402e2841.avif",
+          "octets": 16967,
+          "sha256": "402e28416ac04494fc0b4c374a11868c320c666ebcf29043d4a5296235fa05ce"
         },
         {
           "largeur": 1080,
-          "hauteur": 770,
-          "chemin": "/media/approved/portrait-buste-1080-8e93ffc3.avif",
-          "octets": 18783,
-          "sha256": "8e93ffc354e3b70f0a465bcb5f822d8b3d9154e0557c054c6a65e8bdfb00cfb7"
+          "hauteur": 985,
+          "chemin": "/media/approved/portrait-buste-1080-4ca1dffd.avif",
+          "octets": 30767,
+          "sha256": "4ca1dffdc0526f8ac4c51e8ab3a0515cbd6dda5653eedca6d9829d52a9219977"
         },
         {
-          "largeur": 1280,
-          "hauteur": 912,
-          "chemin": "/media/approved/portrait-buste-1280-42c2dea9.avif",
-          "octets": 22884,
-          "sha256": "42c2dea91fb875f22f9ac16ca554901b32f9a2c84f8bd2f74e626b3510a32ab2"
+          "largeur": 1254,
+          "hauteur": 1144,
+          "chemin": "/media/approved/portrait-buste-1254-4cd27e1b.avif",
+          "octets": 41353,
+          "sha256": "4cd27e1b78a5777d279de0d8ffaeb9530ddeb2ed5b01a3d1a843c133909bd851"
         }
       ],
       "webp": [
         {
           "largeur": 480,
-          "hauteur": 342,
-          "chemin": "/media/approved/portrait-buste-480-f26afe54.webp",
-          "octets": 11794,
-          "sha256": "f26afe54fcabbc950876a886205bb92b34299b3b16e3547fd8b3ed5c39af5b83"
+          "hauteur": 438,
+          "chemin": "/media/approved/portrait-buste-480-f23cb2fe.webp",
+          "octets": 17502,
+          "sha256": "f23cb2fec01fe19240288e86049e842c0cd1548316339dbc36c0d4fc6efe2eff"
         },
         {
           "largeur": 768,
-          "hauteur": 547,
-          "chemin": "/media/approved/portrait-buste-768-b48d8855.webp",
-          "octets": 21314,
-          "sha256": "b48d8855ae873f265b7401dfe99c612b2d66228ea88149cd66cd9c5e0ab5e1dd"
+          "hauteur": 701,
+          "chemin": "/media/approved/portrait-buste-768-4652b7b1.webp",
+          "octets": 35106,
+          "sha256": "4652b7b1c2d264f8e009d416df63b455228ecea3e01775a560727b4f0c3e2af4"
         },
         {
           "largeur": 1080,
-          "hauteur": 770,
-          "chemin": "/media/approved/portrait-buste-1080-bc9ceef5.webp",
-          "octets": 33638,
-          "sha256": "bc9ceef512c620cb29108ad93c93791aa139add90678be186dfdb0b6cc8f7e77"
+          "hauteur": 985,
+          "chemin": "/media/approved/portrait-buste-1080-e8f65297.webp",
+          "octets": 63782,
+          "sha256": "e8f65297ab4a77273ac3b0ed5503492cda71872a144ee219ecc2535c4d25f5c0"
         },
         {
-          "largeur": 1280,
-          "hauteur": 912,
-          "chemin": "/media/approved/portrait-buste-1280-45a35c90.webp",
-          "octets": 42234,
-          "sha256": "45a35c90da20b60c600d3f3e1c230831c13af647fe9cdc23852c1933c5372e97"
+          "largeur": 1254,
+          "hauteur": 1144,
+          "chemin": "/media/approved/portrait-buste-1254-cc3b0421.webp",
+          "octets": 81668,
+          "sha256": "cc3b042192e5cfbbf849c87cc059218562c11fcbbd64e0ef90504f21969d0939"
+        }
+      ]
+    }
+  },
+  "presentation-contact": {
+    "registre": "H237-POR-CUT-003",
+    "credit": "Photo fournie par Russel ; fond retiré avec BiRefNet ; visage, main et corps inchangés.",
+    "genere": false,
+    "alt": null,
+    "largeur": 748,
+    "hauteur": 995,
+    "fichiers": {
+      "avif": [
+        {
+          "largeur": 480,
+          "hauteur": 639,
+          "chemin": "/media/approved/presentation-contact-480-f8f5ad18.avif",
+          "octets": 10784,
+          "sha256": "f8f5ad1865dcda93c5afcdda8afed13867d6049305b612abd423dfb7a395ae12"
+        },
+        {
+          "largeur": 748,
+          "hauteur": 995,
+          "chemin": "/media/approved/presentation-contact-748-aecf1145.avif",
+          "octets": 18510,
+          "sha256": "aecf11451e6d4643933050aa89b131c164679d155437aa36113182b486db1319"
+        }
+      ],
+      "webp": [
+        {
+          "largeur": 480,
+          "hauteur": 639,
+          "chemin": "/media/approved/presentation-contact-480-dc40139a.webp",
+          "octets": 24742,
+          "sha256": "dc40139a3ec6748c78eb2588843059d002ea74884d65cf146e7ee9b56204499b"
+        },
+        {
+          "largeur": 748,
+          "hauteur": 995,
+          "chemin": "/media/approved/presentation-contact-748-3d126f37.webp",
+          "octets": 44144,
+          "sha256": "3d126f3701dff46e582486ef9569eb57b36b97d35a58a355cd864d7339b0f420"
         }
       ]
     }

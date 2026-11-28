@@ -78,20 +78,35 @@ function carte(id: string, registre: string, fichier: string, sha256: string, ha
 // artistique, recadrage, réduction et compression. Le master étalonné du portrait garde la géométrie et
 // l'alpha du détourage validé ; sa recette reproductible vit dans design/tools/grade-portrait.mjs.
 const SOURCES: Source[] = [
+  // Séance photo du 27 novembre 2026 (docs/collecte/SEANCE_PHOTO.md) : deux photos fournies par Russel,
+  // détourées sans retouche. Cadre du sujet : la boîte englobante de la couche alpha.
   {
     id: 'portrait',
-    registre: 'H237-POR-CUT-001',
-    chemin: 'design/portrait-mastermind-etalon-c3-3.png',
-    sha256: '0cc35156ffee2be0d2b831a7e3df387050ca61157582f0c65181c2aa0d35bf69',
-    credit:
-      'Photo fournie par Russel ; fond retiré avec Magnific, étalonnage colorimétrique Codex ; visage, main et corps inchangés.',
+    registre: 'H237-POR-CUT-002',
+    chemin: 'design/portrait-studio-detoure.png',
+    sha256: 'ec1d84f63b04bbb41711b87e18f3e935539cbbf2a7c1c37f96295ed4d66f1572',
+    credit: 'Photo fournie par Russel ; fond retiré avec BiRefNet ; visage et corps inchangés.',
     genere: false,
-    // Cadre du sujet : la boîte englobante de la couche alpha, sans marge transparente.
     variantes: [
       {
         nom: 'buste',
-        recadrage: { left: 64, top: 1235, width: 1859, height: 1325 },
-        largeurs: [480, 768, 1080, 1280],
+        recadrage: { left: 0, top: 110, width: 1254, height: 1144 },
+        largeurs: [480, 768, 1080, 1254],
+      },
+    ],
+  },
+  {
+    id: 'presentation',
+    registre: 'H237-POR-CUT-003',
+    chemin: 'design/portrait-presentation-detoure.png',
+    sha256: 'eeca5bce49108198875391be7068033676e9f18eabc2ad83d3076cdb8dd36550',
+    credit: 'Photo fournie par Russel ; fond retiré avec BiRefNet ; visage, main et corps inchangés.',
+    genere: false,
+    variantes: [
+      {
+        nom: 'contact',
+        recadrage: { left: 658, top: 29, width: 748, height: 995 },
+        largeurs: [480, 748],
       },
     ],
   },

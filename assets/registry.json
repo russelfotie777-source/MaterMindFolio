@@ -687,6 +687,211 @@
       "integrityVerifiedAt": "2026-10-21"
     },
     {
+      "id": "H237-POR-REF-002",
+      "type": "portrait-photo-session",
+      "dimensions": {
+        "width": 1254,
+        "height": 1254,
+        "unit": "px"
+      },
+      "integrity": {
+        "algorithm": "sha256",
+        "value": "a503c14e4b212dc7dbde455684927e0e65ca7a86109827f18d7211ebe6fc6eae"
+      },
+      "source": {
+        "kind": "provided-by-owner",
+        "author": "not-documented",
+        "captureDate": "not-documented",
+        "receivedAt": "2026-11-27"
+      },
+      "rights": {
+        "status": "OWNER_APPROVED_EXCEPTION",
+        "publication": "allowed-for-horizon-237",
+        "basis": "Russel sent this photo on 2026-11-27 to replace his first session photo (navy blazer) on the home page."
+      },
+      "design": {
+        "status": [
+          "ORIGINAL_SOURCE_OF_CUTOUT",
+          "PROVENANCE_TO_CONFIRM"
+        ],
+        "heroApproval": false,
+        "constraints": [
+          "Keep facial features unchanged.",
+          "Ask Russel whether the photo comes from a camera or an image tool before the colophon says so."
+        ]
+      },
+      "metadataAudit": {
+        "status": "PASS",
+        "result": "RGB PNG as received, no EXIF or GPS.",
+        "auditedAt": "2026-11-27"
+      },
+      "transformations": [],
+      "derivatives": [
+        {
+          "id": "H237-POR-CUT-002",
+          "path": "design/portrait-studio-detoure.png",
+          "status": "CUTOUT"
+        }
+      ],
+      "visas": {
+        "russelRights": "provided-2026-11-27",
+        "claudePublication": "original-not-published-cutout-used"
+      },
+      "integrityVerifiedAt": "2026-11-27"
+    },
+    {
+      "id": "H237-POR-CUT-002",
+      "type": "portrait-cutout",
+      "dimensions": {
+        "width": 1254,
+        "height": 1254,
+        "unit": "px"
+      },
+      "integrity": {
+        "algorithm": "sha256",
+        "value": "ec1d84f63b04bbb41711b87e18f3e935539cbbf2a7c1c37f96295ed4d66f1572"
+      },
+      "source": {
+        "kind": "derived-from-owner-photo",
+        "parent": "H237-POR-REF-002",
+        "tool": "BiRefNet portrait (rembg 2.0.67), run locally",
+        "date": "2026-11-27",
+        "path": "design/portrait-studio-detoure.png"
+      },
+      "rights": {
+        "status": "OWNER_APPROVED_EXCEPTION",
+        "publication": "allowed-for-horizon-237",
+        "basis": "Cutout of H237-POR-REF-002; face and body unchanged."
+      },
+      "design": {
+        "status": [
+          "FACE_UNCHANGED",
+          "HOME_HERO_REPLACES_H237-POR-CUT-001"
+        ],
+        "heroApproval": true,
+        "constraints": [
+          "Subject frame from the alpha bounding box: left 0, top 110, 1254 x 1144.",
+          "Bottom edge faded into the page by CSS mask, not baked into the file.",
+          "Placed on the petrol studio gradient sampled from the same backdrop (Russel chose variant A on 2026-11-27)."
+        ]
+      },
+      "metadataAudit": {
+        "status": "PASS",
+        "result": "RGBA PNG, no EXIF or GPS.",
+        "auditedAt": "2026-11-27"
+      },
+      "transformations": [
+        "background-removal",
+        "crop-to-subject",
+        "resize",
+        "avif-webp-compression"
+      ],
+      "derivatives": [],
+      "integrityVerifiedAt": "2026-11-27"
+    },
+    {
+      "id": "H237-POR-REF-003",
+      "type": "portrait-photo-session",
+      "dimensions": {
+        "width": 1536,
+        "height": 1024,
+        "unit": "px"
+      },
+      "integrity": {
+        "algorithm": "sha256",
+        "value": "ac1971544e48c23e1f93fb7dc9543b13cede3e80a65b12b571c5761f20072821"
+      },
+      "source": {
+        "kind": "provided-by-owner",
+        "author": "not-documented",
+        "captureDate": "not-documented",
+        "receivedAt": "2026-11-27"
+      },
+      "rights": {
+        "status": "OWNER_APPROVED_EXCEPTION",
+        "publication": "allowed-for-horizon-237",
+        "basis": "Russel sent this photo on 2026-11-27 for the photo session of the home page (docs/collecte/SEANCE_PHOTO.md)."
+      },
+      "design": {
+        "status": [
+          "ORIGINAL_SOURCE_OF_CUTOUT",
+          "PROVENANCE_TO_CONFIRM"
+        ],
+        "heroApproval": false,
+        "constraints": [
+          "Keep facial features unchanged.",
+          "Ask Russel whether the photo comes from a camera or an image tool before the colophon says so."
+        ]
+      },
+      "metadataAudit": {
+        "status": "PASS",
+        "result": "RGB PNG as received, no EXIF or GPS.",
+        "auditedAt": "2026-11-27"
+      },
+      "transformations": [],
+      "derivatives": [
+        {
+          "id": "H237-POR-CUT-003",
+          "path": "design/portrait-presentation-detoure.png",
+          "status": "CUTOUT"
+        }
+      ],
+      "visas": {
+        "russelRights": "provided-2026-11-27",
+        "claudePublication": "original-not-published-cutout-used"
+      },
+      "integrityVerifiedAt": "2026-11-27"
+    },
+    {
+      "id": "H237-POR-CUT-003",
+      "type": "portrait-cutout",
+      "dimensions": {
+        "width": 1536,
+        "height": 1024,
+        "unit": "px"
+      },
+      "integrity": {
+        "algorithm": "sha256",
+        "value": "eeca5bce49108198875391be7068033676e9f18eabc2ad83d3076cdb8dd36550"
+      },
+      "source": {
+        "kind": "derived-from-owner-photo",
+        "parent": "H237-POR-REF-003",
+        "tool": "BiRefNet portrait (rembg 2.0.67), run locally",
+        "date": "2026-11-27",
+        "path": "design/portrait-presentation-detoure.png"
+      },
+      "rights": {
+        "status": "OWNER_APPROVED_EXCEPTION",
+        "publication": "allowed-for-horizon-237",
+        "basis": "Cutout of H237-POR-REF-003; face and body unchanged."
+      },
+      "design": {
+        "status": [
+          "FACE_UNCHANGED",
+          "HOME_CONTACT_PRESENTING_HAND"
+        ],
+        "heroApproval": true,
+        "constraints": [
+          "Subject frame from the alpha bounding box: left 658, top 29, 748 x 995.",
+          "Bottom edge faded into the page by CSS mask, not baked into the file."
+        ]
+      },
+      "metadataAudit": {
+        "status": "PASS",
+        "result": "RGBA PNG, no EXIF or GPS.",
+        "auditedAt": "2026-11-27"
+      },
+      "transformations": [
+        "background-removal",
+        "crop-to-subject",
+        "resize",
+        "avif-webp-compression"
+      ],
+      "derivatives": [],
+      "integrityVerifiedAt": "2026-11-27"
+    },
+    {
       "id": "H237-TYPE-DMSANS-PREVIEW",
       "type": "design-preview-variable-font",
       "integrity": {
