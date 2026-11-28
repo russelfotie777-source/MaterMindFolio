@@ -11,7 +11,7 @@ import { lireCompetences } from '@/lib/competences';
 import { lireProfil } from '@/lib/faits/profil';
 import { lireProjets } from '@/lib/faits/projets';
 import { type IdDerive, lireDerive, lireMediaProjet } from '@/lib/media';
-import { POLICE_DM_SANS } from '@/lib/police';
+import { POLICE_AFFICHE, POLICE_DM_SANS } from '@/lib/police';
 import { SITE_URL } from '@/lib/site';
 import { type TexturesUnivers, UniversSite } from '@/monde/UniversSite';
 import { IDS_CARTES } from '@/visite/corps';
@@ -27,8 +27,10 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  // Un seul fichier variable couvre toutes les graisses : c'est l'unique police préchargée (contrat, section 7).
+  // Un seul fichier variable couvre toutes les graisses du texte. La fonte d'affiche (17 Ko) est préchargée
+  // aussi : le nom de l'accueil en dépend, et une substitution plus large le ferait sauter au chargement.
   preload(POLICE_DM_SANS, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
+  preload(POLICE_AFFICHE, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
 
   return (
     <html lang="fr">

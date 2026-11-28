@@ -10,12 +10,18 @@
   --color-text-on-dark-muted: #dbb4d1;
   --color-text-on-light: #271859;
   --color-text-on-light-muted: #59358b;
+  --color-studio-light: #0f5666;
+  --color-studio-base: #0a4856;
+  --color-studio-deep: #062f39;
+  --color-studio-mist: #a9cfd6;
   --color-violet-primary: #5d17c7;
   --color-violet-depth: #402a87;
   --color-violet-bright: #7e13e0;
   --color-violet-wisteria: #a461cb;
+  --color-violet-lilac: #e9ddff;
   --color-nature-bamboo: #154a25;
   --color-nature-living: #1bda76;
+  --color-nature-seaglass: #aef4cb;
   --color-solar-trace: #f06aa6;
   --color-accent-magenta: #d728bf;
   --color-accent-blue: #267cf3;
@@ -63,6 +69,7 @@
   --grid-mobile-minimum-margin: 16px;
   --grid-mobile-minimum-gutter: 8px;
   --font-family-brand: "DM Sans", "Arial", sans-serif;
+  --font-family-display: "Affiche 237", "Arial Narrow", sans-serif;
   --font-family-editorial: "DM Sans", "Arial", sans-serif;
   --font-family-interface: "DM Sans", "Arial", sans-serif;
   --font-family-technical: ui-monospace, "SFMono-Regular", "Consolas", monospace;

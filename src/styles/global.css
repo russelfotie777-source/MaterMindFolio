@@ -12,6 +12,16 @@
   src: url('/fonts/dm-sans-fr-58cee3ce.woff2') format('woff2');
 }
 
+/* Affiche 237 : Hubot Sans figé en largeur 75 et graisse 900, renommé comme l'exige son nom réservé,
+   sous-ensemble français : scripts/font-affiche.sh. Seulement pour les mots géants en capitales. */
+@font-face {
+  font-family: 'Affiche 237';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/fonts/affiche-237-9707491c.woff2') format('woff2');
+}
+
 @layer base {
   :root {
     color-scheme: dark;
