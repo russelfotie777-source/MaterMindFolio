@@ -7,7 +7,7 @@
 // fait privé dans le HTML, les données RSC ou les chunks clients (docs/architecture/SCHEMAS_G1.md, section 5).
 import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { brotliCompressSync, constants } from 'node:zlib';
 
@@ -58,7 +58,12 @@ function privateTexts(): { text: string; pattern: RegExp }[] {
 
 function inlineScriptHashes(): string[] {
   const hashes = new Set<string>();
-  for (const file of files('.next/server/app', '.html')) {
+  // L'adaptateur Next de Vercel déplace les pages prérendues vers son Build Output API avant de rendre
+  // la main à `next build`. En local elles restent sous `.next/server/app`; sur Vercel, la première
+  // passe doit donc lire `/vercel/output` pour que la seconde reçoive bien les mêmes empreintes CSP.
+  const roots = ['.next/server/app', ...(process.env.VERCEL ? ['/vercel/output'] : [])];
+  const html = [...new Set(roots.filter(existsSync).flatMap((root) => files(root, '.html')))];
+  for (const file of html) {
     for (const [, body] of readFileSync(file, 'utf8').matchAll(INLINE_SCRIPT)) {
       if (body) hashes.add(`'sha256-${createHash('sha256').update(body).digest('base64')}'`);
     }
