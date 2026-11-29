@@ -7,7 +7,7 @@
 // fait privé dans le HTML, les données RSC ou les chunks clients (docs/architecture/SCHEMAS_G1.md, section 5).
 import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { brotliCompressSync, constants } from 'node:zlib';
 
@@ -58,12 +58,7 @@ function privateTexts(): { text: string; pattern: RegExp }[] {
 
 function inlineScriptHashes(): string[] {
   const hashes = new Set<string>();
-  // L'adaptateur Next de Vercel déplace les pages prérendues vers son Build Output API avant de rendre
-  // la main à `next build`. En local elles restent sous `.next/server/app`; sur Vercel, la première
-  // passe doit donc lire `/vercel/output` pour que la seconde reçoive bien les mêmes empreintes CSP.
-  const roots = ['.next/server/app', ...(process.env.VERCEL ? ['/vercel/output'] : [])];
-  const html = [...new Set(roots.filter(existsSync).flatMap((root) => files(root, '.html')))];
-  for (const file of html) {
+  for (const file of files('.next/server/app', '.html')) {
     for (const [, body] of readFileSync(file, 'utf8').matchAll(INLINE_SCRIPT)) {
       if (body) hashes.add(`'sha256-${createHash('sha256').update(body).digest('base64')}'`);
     }
@@ -78,20 +73,27 @@ function nextBuild(env: NodeJS.ProcessEnv) {
 // Même identifiant de build pour les deux passes : il figure dans les données RSC en ligne.
 const buildId = process.env.VERCEL_GIT_COMMIT_SHA ?? `local-${randomUUID()}`;
 const env = { ...process.env, H237_BUILD_ID: buildId };
+// L'adaptateur Next de Vercel consomme les pages prérendues dans `onBuildComplete`. Les deux passes
+// de calcul et de contrôle s'exécutent donc sans adaptateur, puis une dernière passe, déjà chaude,
+// produit le Build Output API avec la CSP complète. En local, aucune troisième passe n'est nécessaire.
+const hashEnv = { ...env };
+const adapterPath = hashEnv.NEXT_ADAPTER_PATH;
+delete hashEnv.NEXT_ADAPTER_PATH;
 
 rmSync('.next-csp', { recursive: true, force: true });
-nextBuild(env);
+nextBuild(hashEnv);
 const first = inlineScriptHashes();
 mkdirSync('.next-csp', { recursive: true });
 writeFileSync(HASH_FILE, `${JSON.stringify(first, null, 2)}\n`);
 
-nextBuild(env);
+nextBuild(hashEnv);
 const second = inlineScriptHashes();
 if (JSON.stringify(first) !== JSON.stringify(second)) {
   console.error('CSP : les scripts en ligne ont changé entre les deux passes ; build refusé.');
   process.exit(1);
 }
 console.log(`CSP : ${second.length} empreintes de scripts en ligne ajoutées à script-src.`);
+if (adapterPath) nextBuild(env);
 
 const leaks = files('.next/static', '.js').filter((file) => {
   const code = readFileSync(file, 'utf8');
