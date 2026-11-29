@@ -41,7 +41,7 @@ function hashesFromOutputs(outputs, distDir) {
   return [...hashes].sort();
 }
 
-export default {
+const adaptateur = {
   name: `Horizon 237 CSP + ${upstream.name ?? 'Vercel'}`,
   modifyConfig: upstream.modifyConfig?.bind(upstream),
   async onBuildComplete(context) {
@@ -51,3 +51,5 @@ export default {
     await upstream.onBuildComplete?.call(upstream, context);
   },
 };
+
+export default adaptateur;

@@ -76,7 +76,9 @@ function readHashes(path: string): string[] {
 
 // Même identifiant de build pour les deux passes : il figure dans les données RSC en ligne.
 const buildId = process.env.VERCEL_GIT_COMMIT_SHA ?? `local-${randomUUID()}`;
-const env = { ...process.env, H237_BUILD_ID: buildId };
+// Annoté : sans cela, l'étalement perd la signature d'index de ProcessEnv et NEXT_ADAPTER_PATH,
+// posé par Vercel, n'est plus lisible au typage.
+const env: NodeJS.ProcessEnv = { ...process.env, H237_BUILD_ID: buildId };
 
 rmSync('.next-csp', { recursive: true, force: true });
 const adapterPath = env.NEXT_ADAPTER_PATH;
