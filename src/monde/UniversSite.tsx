@@ -18,6 +18,39 @@ export type TexturesUnivers = {
   lieux: LieuMonde[];
 };
 
+type Chargement = { progression: number; etape: string };
+
+const CHARGEMENT_INITIAL: Chargement = {
+  progression: 0,
+  etape: 'Préparation du monde',
+};
+
+function EcranChargement({ progression, etape }: Chargement) {
+  return (
+    <div className={styles.chargement} data-chargement-ecran role="status" aria-live="polite">
+      <div className={styles.chargementEntete}>
+        <p className={styles.chargementRepere}>Horizon 237 · Trace solaire</p>
+        <p className={styles.chargementValeur} aria-hidden="true">
+          {progression.toString().padStart(2, '0')}
+          <span>%</span>
+        </p>
+      </div>
+      <div className={styles.chargementCentre}>
+        <p className={styles.chargementNom}>MASTERMIND</p>
+        <p className={styles.chargementEtape}>{etape}</p>
+      </div>
+      <progress
+        className={styles.chargementBarre}
+        value={progression}
+        max={100}
+        aria-label="Chargement des ressources"
+        aria-valuetext={`${etape}, ${progression} %`}
+      />
+      <p className={styles.chargementNote}>Le contenu est déjà là. Le monde se met en place.</p>
+    </div>
+  );
+}
+
 function webgl2Disponible(): boolean {
   try {
     return Boolean(
@@ -37,6 +70,7 @@ export function UniversSite({ textures }: { textures: TexturesUnivers }) {
   const trait = useRef<SVGSVGElement>(null);
   const monde = useRef<Monde | null>(null);
   const [monte, setMonte] = useState(false);
+  const [chargement, setChargement] = useState<Chargement>(CHARGEMENT_INITIAL);
   const chemin = usePathname();
   // Le routeur change d'identité au fil des rendus : la scène, montée une fois, lit toujours le dernier.
   const routeurCourant = useRouter();
@@ -62,6 +96,34 @@ export function UniversSite({ textures }: { textures: TexturesUnivers }) {
       return;
     }
     const racine = document.documentElement;
+    const corps = document.body;
+    let chargementTermine = false;
+    let minuterieSortie = 0;
+    const signaler = (progression: number, etape: string) => {
+      setChargement((courant) => ({
+        progression: Math.max(courant.progression, Math.round(progression * 100)),
+        etape,
+      }));
+    };
+    const terminerChargement = (etape: string) => {
+      if (chargementTermine) return;
+      chargementTermine = true;
+      clearTimeout(minuterieSecours);
+      signaler(1, etape);
+      racine.dataset.chargement = 'sortie';
+      corps.removeAttribute('aria-busy');
+      minuterieSortie = window.setTimeout(() => {
+        delete racine.dataset.chargement;
+      }, 650);
+    };
+
+    setChargement(CHARGEMENT_INITIAL);
+    racine.dataset.chargement = 'actif';
+    corps.setAttribute('aria-busy', 'true');
+    signaler(0.08, 'Chargement du moteur 3D');
+    // Un réseau suspendu ne doit jamais retenir le visiteur derrière l'écran de chargement. Le monde
+    // continue à se préparer en arrière-plan et apparaîtra dès qu'il pourra rendre une image.
+    const minuterieSecours = window.setTimeout(() => terminerChargement('Le portfolio est prêt'), 12_000);
     const format = matchMedia('(max-width: 767px)').matches ? 'mobile' : 'bureau';
     const cartes = Object.fromEntries(
       Object.entries(textures.cartes).map(([id, paire]) => [id, paire[format]]),
@@ -78,8 +140,9 @@ export function UniversSite({ textures }: { textures: TexturesUnivers }) {
     };
     element.addEventListener('webglcontextlost', eteindre);
     import('./scene/monter')
-      .then(({ monterMonde }) =>
-        monterMonde(
+      .then(({ monterMonde }) => {
+        signaler(0.18, 'Initialisation de l’horizon');
+        return monterMonde(
           element,
           {
             cartes,
@@ -91,20 +154,29 @@ export function UniversSite({ textures }: { textures: TexturesUnivers }) {
           {
             pret: () => {
               racine.dataset.monde = 'actif';
+              terminerChargement('Univers prêt');
             },
             naviguer: (lien) => routeur.current.push(lien),
             trait: ligne,
+            progres: signaler,
           },
-        ),
-      )
+        );
+      })
       .then((resultat) => {
         if (annule) return resultat.detruire();
         monde.current = resultat;
         setMonte(true);
       })
-      .catch(eteindre);
+      .catch(() => {
+        eteindre();
+        terminerChargement('Version légère prête');
+      });
     return () => {
       annule = true;
+      clearTimeout(minuterieSecours);
+      clearTimeout(minuterieSortie);
+      delete racine.dataset.chargement;
+      corps.removeAttribute('aria-busy');
       element.removeEventListener('webglcontextlost', eteindre);
       eteindre();
       element.remove();
@@ -156,6 +228,7 @@ export function UniversSite({ textures }: { textures: TexturesUnivers }) {
 
   return (
     <>
+      <EcranChargement {...chargement} />
       <div ref={scene} className={styles.monde} aria-hidden="true">
         {/* Trait de lumière qui relie l'écran 3D d'une île au cartouche de son projet. */}
         <svg ref={trait} className={styles.trait} focusable="false">
