@@ -23,10 +23,6 @@ export function ContactStudio({ sur }: { sur: 'accueil' | 'page' }) {
         <p className={studio.intitule}>
           Écrire à {profil.nomPublic}, à {profil.base.ville}.
         </p>
-        <p className={studio.disponibilite}>
-          <span className={studio.pastille} aria-hidden="true" />
-          {profil.disponibilite}
-        </p>
         <div className={styles.adresse}>
           <CopierAdresse adresse={profil.email} />
         </div>

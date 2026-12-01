@@ -37,6 +37,7 @@ import type { IdCarte } from '@/visite/corps';
 
 import {
   ASTEROIDE,
+  CHAMP,
   ECRAN as DALLE,
   FRAGMENTS,
   FUJI as MONT,
@@ -135,7 +136,7 @@ export async function monterMonde(
   { pret, naviguer, trait }: { pret: () => void; naviguer: (lien: string) => void; trait: SVGSVGElement },
 ): Promise<Monde> {
   const mobile = matchMedia('(max-width: 767px)').matches;
-  const camera = new PerspectiveCamera(50, 1, 0.5, 6000);
+  const camera = new PerspectiveCamera(CHAMP, 1, 0.5, 6000);
   const root = createRoot(canvas);
   // Le canvas couvre la fenêtre : sa taille vient de la fenêtre, car R3F fige ensuite celle du canvas
   // en pixels dans son style.

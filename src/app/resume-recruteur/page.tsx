@@ -14,11 +14,12 @@ import styles from './resume.module.css';
 
 export const metadata: Metadata = {
   title: 'Résumé recruteur',
-  description: 'MASTERMIND en une page : poste actuel, disponibilité, six projets et contact.',
+  description: 'MASTERMIND en une page : poste actuel, compétences, six projets et contact.',
   alternates: { canonical: '/resume-recruteur' },
 };
 
-// Résumé recruteur (DR-1, vue A11) : identité, disponibilité, quatre domaines prouvés, six projets, contact.
+// Résumé recruteur (DR-1, vue A11) : identité, quatre domaines prouvés, six projets, contact. La mention de
+// disponibilité est retirée à la demande de Russel (1er décembre 2026).
 // Les domaines sont dérivés des faits validés (src/lib/competences) ; le lien du CV attend son PDF (DR1-R05).
 export default function ResumeRecruteur() {
   const profil = lireProfil();
@@ -33,7 +34,6 @@ export default function ResumeRecruteur() {
         <p>
           {profil.nomPublic}, {profil.intitule} à {profil.base.ville}, {profil.base.pays}.
         </p>
-        <p>{profil.disponibilite}.</p>
       </EnTeteStudio>
       <Feuille>
         <div className={page.cadre}>
