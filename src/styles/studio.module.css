@@ -36,46 +36,6 @@
   font-weight: var(--font-weight-interface-strong);
 }
 
-/* Disponibilité : une pastille du vert vivant qui respire, le seul vert de l'interface. */
-.disponibilite {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin: 0;
-  color: var(--color-studio-mist);
-  font-size: var(--font-size-proof);
-}
-
-.pastille {
-  position: relative;
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-nature-living);
-}
-
-.pastille::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--color-nature-living);
-  animation: respirer 2.4s var(--motion-easing-luminance) infinite;
-}
-
-@keyframes respirer {
-  from {
-    scale: 1;
-    opacity: 0.7;
-  }
-
-  to {
-    scale: 3.2;
-    opacity: 0;
-  }
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -129,10 +89,4 @@
   margin-block-start: calc(-1 * var(--space-10));
   border-radius: var(--space-10) var(--space-10) 0 0;
   background: linear-gradient(180deg, var(--color-surface-depth), transparent 70svh);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pastille::after {
-    animation: none;
-  }
 }

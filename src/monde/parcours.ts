@@ -148,21 +148,28 @@ export function nuitDuChemin(position: number, sections: number): number {
   return 1 - x * x * (3 - 2 * x);
 }
 
+// Champ vertical de la caméra du monde, en degrés.
+export const CHAMP = 50;
+
 // TRACE 237 : le monogramme flotte dans le tiers haut du cadre final, entre la caméra et le Fuji, au-dessus
 // du titre « Contact ». Sa place se déduit de la pose finale ; l'échelle suit l'unité du master (960 px).
-export function placeTrace(): { position: Vecteur; echelle: number } {
+// En portrait, le cadre est trois fois plus étroit : le monogramme garde 80 % de sa largeur et descend sous
+// l'en-tête flottant, au lieu de déborder des deux bords et de couvrir la phrase finale.
+export function placeTrace(rapport: number): { position: Vecteur; echelle: number } {
   const final = poses(false).at(-1)!;
   const [px, py, pz] = final.position;
   const [cx, cy, cz] = final.cible;
   const longueur = Math.hypot(cx - px, cy - py, cz - pz);
   const distance = 380;
+  const demiHauteur = distance * Math.tan((CHAMP * Math.PI) / 360);
+  const hausse = rapport < 1 ? demiHauteur * 0.6 : 135;
   return {
     position: [
       px + ((cx - px) / longueur) * distance,
-      py + ((cy - py) / longueur) * distance + 135,
+      py + ((cy - py) / longueur) * distance + hausse,
       pz + ((cz - pz) / longueur) * distance,
     ],
-    echelle: 0.3,
+    echelle: Math.min(0.3, (0.8 * 2 * demiHauteur * rapport) / 960),
   };
 }
 

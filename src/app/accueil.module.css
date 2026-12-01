@@ -15,9 +15,13 @@
    d'entrée et les actions à droite. */
 .jour {
   display: grid;
+  /* Une seule piste, bornée à la largeur utile : sans minmax(0, …), le portrait plein cadre élargissait
+     la piste à 100vw depuis la marge gauche, et tout l'écran se décalait de 16 px vers la droite. */
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   overflow: hidden;
-  /* Sur téléphone : l'en-tête flottant, le nom sur deux lignes, le portrait, puis le texte. */
+  /* Sur téléphone : l'en-tête flottant, le nom sur deux lignes, le portrait, qui il est, la phrase
+     d'entrée et les actions. */
   padding: calc(var(--space-24) + var(--space-2)) var(--grid-mobile-reference-margin) var(--space-16);
 }
 
@@ -40,8 +44,10 @@
 .silhouette {
   position: relative;
   z-index: 1;
-  width: 100vw;
+  /* Plein cadre : le portrait reprend les marges du studio, de bord à bord. */
+  justify-self: stretch;
   margin-block-start: calc(-1 * var(--space-6));
+  margin-inline: calc(-1 * var(--grid-mobile-reference-margin));
   pointer-events: none;
 }
 
@@ -63,15 +69,14 @@
 }
 
 .identite {
-  order: 1;
-  padding-block-start: var(--space-6);
   color: var(--color-studio-mist);
   font-size: var(--font-size-proof);
   line-height: var(--font-line-height-proof);
 }
 
 .seuil {
-  gap: var(--space-4);
+  gap: var(--space-6);
+  padding-block-start: var(--space-6);
 }
 
 .devise {
@@ -80,6 +85,7 @@
   font-weight: var(--font-weight-interface-strong);
   line-height: var(--font-line-height-project);
   letter-spacing: -0.01em;
+  text-wrap: pretty;
 }
 
 .deviseSuite {

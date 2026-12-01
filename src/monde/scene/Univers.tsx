@@ -1,4 +1,4 @@
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import {
   BufferAttribute,
@@ -465,7 +465,8 @@ function Terre({
 
 // TRACE 237 : le monogramme en tubes de lumière, au-dessus du Fuji, révélé à l'approche du final.
 function Trace({ tubes, materiau }: MateriauxMonde['trace']) {
-  const { position, echelle } = placeTrace();
+  const rapport = useThree((etat) => etat.size.width / etat.size.height);
+  const { position, echelle } = placeTrace(rapport);
   const [px, , pz] = poses(false).at(-1)!.position;
   // Face à la caméra finale : seule une rotation autour de la verticale, le signe ne se déforme jamais.
   const angle = Math.atan2(px - position[0], pz - position[2]);

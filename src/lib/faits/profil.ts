@@ -19,7 +19,6 @@ const profilSchema = z.object({
     base: faitPublic(z.object({ city: texte, country: texte })),
     email: faitPublic(z.email()),
     github: faitPublic(urlHttps),
-    availability: faitPublic(texte),
   }),
 });
 
@@ -30,7 +29,6 @@ export type Profil = {
   base: { ville: string; pays: string };
   email: string;
   github: string;
-  disponibilite: string;
 };
 
 export function lireProfil(): Profil {
@@ -49,6 +47,5 @@ export function lireProfil(): Profil {
     base: { ville: facts.base.value.city, pays: facts.base.value.country },
     email: facts.email.value,
     github: facts.github.value,
-    disponibilite: facts.availability.value,
   };
 }

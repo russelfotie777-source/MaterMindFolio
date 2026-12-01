@@ -110,10 +110,6 @@ export default function Accueil() {
                 {EN_LETTRES[projets.length] ?? projets.length} projets en ligne, du serveur au mobile.
               </span>
             </p>
-            <p className={studio.disponibilite}>
-              <span className={studio.pastille} aria-hidden="true" />
-              {profil.disponibilite}
-            </p>
             <p className={studio.actions}>
               <a className={studio.bouton} href="#projet-1">
                 Voir les projets
