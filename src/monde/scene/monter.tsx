@@ -15,7 +15,6 @@ import {
   Fog,
   Group,
   HemisphereLight,
-  LoadingManager,
   Mesh,
   MeshBasicMaterial,
   type Object3D,
@@ -133,17 +132,7 @@ const CORPS: { id: IdCarte; rayon: number; position: Vecteur; anneau?: boolean; 
 export async function monterMonde(
   canvas: HTMLCanvasElement,
   textures: TexturesMonde,
-  {
-    pret,
-    naviguer,
-    trait,
-    progres,
-  }: {
-    pret: () => void;
-    naviguer: (lien: string) => void;
-    trait: SVGSVGElement;
-    progres?: (progression: number, etape: string) => void;
-  },
+  { pret, naviguer, trait }: { pret: () => void; naviguer: (lien: string) => void; trait: SVGSVGElement },
 ): Promise<Monde> {
   const mobile = matchMedia('(max-width: 767px)').matches;
   const camera = new PerspectiveCamera(50, 1, 0.5, 6000);
@@ -164,7 +153,6 @@ export async function monterMonde(
     gl: { antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true },
   } as const;
   await root.configure({ ...configuration, size: taille() });
-  progres?.(0.24, 'Construction du monde');
 
   // Uniformes partagés : un seul temps, une seule position de caméra, une seule échelle de pixel.
   const temps = { value: 0 };
@@ -183,30 +171,7 @@ export async function monterMonde(
       new ShaderMaterial({ vertexShader: source.vertex, fragmentShader: source.fragment, uniforms }),
       options,
     );
-  let ressourcesInitialesPretes = false;
-  let premierCadreRendu = false;
-  let mondeSignalePret = false;
-  const signalerPret = () => {
-    if (mondeSignalePret || !ressourcesInitialesPretes || !premierCadreRendu) return;
-    mondeSignalePret = true;
-    progres?.(1, 'Univers prêt');
-    pret();
-  };
-  // Seules les cartes du ciel appartiennent au chargement initial. Les captures des six projets gardent
-  // leur chargeur séparé : elles restent téléchargées à l'approche de leur île, jamais au premier écran.
-  const gestionnaire = new LoadingManager(
-    () => {
-      ressourcesInitialesPretes = true;
-      progres?.(0.96, 'Ressources célestes prêtes');
-      signalerPret();
-    },
-    (_url, chargees, total) => {
-      const part = total > 0 ? chargees / total : 0;
-      progres?.(0.3 + part * 0.62, `Ressources célestes ${chargees}/${total}`);
-    },
-  );
-  const chargeur = new TextureLoader(gestionnaire);
-  const chargeurEcrans = new TextureLoader();
+  const chargeur = new TextureLoader();
   const cartes: Texture[] = [];
   const charger = (url: string, apres: () => void = () => undefined) => {
     const carte = chargeur.load(url, apres);
@@ -363,7 +328,7 @@ export async function monterMonde(
     textures.ecrans.forEach((url, k) => {
       if (ecransDemandes.has(k) || Math.abs(position - (k + PREMIERE_ILE)) > 1.6) return;
       ecransDemandes.add(k);
-      const carte = chargeurEcrans.load(url, () => ecransPrets.add(k));
+      const carte = chargeur.load(url, () => ecransPrets.add(k));
       carte.anisotropy = 4;
       cartes.push(carte);
       materiaux.ecrans[k]!.uniforms.uCarte!.value = carte;
@@ -817,9 +782,7 @@ export async function monterMonde(
     advance(maintenant);
     if (premiere) {
       premiere = false;
-      premierCadreRendu = true;
-      progres?.(0.28, 'Premier horizon rendu');
-      signalerPret();
+      pret();
     }
   };
   gsap.ticker.lagSmoothing(0);

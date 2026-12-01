@@ -34,28 +34,6 @@ test('le monde s’allume dès l’entrée, décoratif et sans violation CSP', a
   expect(await violationsCsp(page)).toEqual([]);
 });
 
-test('le chargement mesure les ressources initiales puis libère le portfolio', async ({ page }) => {
-  // Le délai rend l'état observable sans simuler un faux pourcentage : les cartes célestes sont les
-  // ressources réellement suivies par le gestionnaire Three.js.
-  await page.route(/\/media\/approved\/.+-carte-.+\.webp$/, async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 350));
-    await route.continue();
-  });
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
-
-  const chargement = page.locator('[data-chargement-ecran]');
-  await expect(chargement).toBeVisible({ timeout: 10_000 });
-  await expect(chargement.getByRole('progressbar', { name: 'Chargement des ressources' })).toBeVisible();
-  // Le contenu utile est déjà dans le DOM sous la couverture et garde sa sémantique.
-  await expect(page.getByRole('heading', { level: 1, name: 'MASTERMIND' })).toBeAttached();
-
-  await expect(chargement).toBeHidden({ timeout: 30_000 });
-  await expect(page.locator('html')).not.toHaveAttribute('data-chargement', /.*/);
-  await expect(page.locator('body')).not.toHaveAttribute('aria-busy', /.*/);
-  await expect(page.locator('html')).toHaveAttribute('data-monde', 'actif');
-  expect(await violationsCsp(page)).toEqual([]);
-});
-
 test('chaque île a son panneau : rôle, preuve et étude de cas', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-monde', 'actif', { timeout: 30_000 });
